@@ -51,6 +51,9 @@ namespace CiOHjemmeside.Data.Services
                 ALTER TABLE productgroups ADD COLUMN IF NOT EXISTS imagedata BYTEA;
                 ALTER TABLE productgroups ADD COLUMN IF NOT EXISTS imagecontenttype TEXT;
 
+                -- false = ingen lagerstyring (fx klistermaerker). Eksisterende produkter beholder lagerstyring.
+                ALTER TABLE productgroups ADD COLUMN IF NOT EXISTS tracksstock BOOLEAN NOT NULL DEFAULT true;
+
                 ALTER TABLE concerts ADD COLUMN IF NOT EXISTS otherbands TEXT;
                 ALTER TABLE concerts ADD COLUMN IF NOT EXISTS facebookeventlink TEXT;
 

@@ -81,6 +81,22 @@ h1 {
     max-width: 120px;
 }
 
+.check-field {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.85rem;
+    color: #ccc;
+    cursor: pointer;
+}
+
+    .check-field input {
+        width: 1.1rem;
+        height: 1.1rem;
+        accent-color: #c8102e;
+    }
+
 .btn-primary-action {
     background: #fff;
     color: #000;

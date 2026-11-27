@@ -19,7 +19,7 @@ namespace CiOHjemmeside.Data.Services
         }
 
         // Bevidst eksplicitte kolonner: productgroups.imagedata maa aldrig hentes i lister.
-        private const string GroupColumns = "g.id, g.groupname, g.imageurl";
+        private const string GroupColumns = "g.id, g.groupname, g.imageurl, g.tracksstock";
         private const string VariantColumns = "v.id, v.productgroupid, v.variantname, v.stockquantity, v.price";
 
         public async Task<IEnumerable<ProductGroup>> GetAllGroupsAsync()
@@ -88,14 +88,14 @@ namespace CiOHjemmeside.Data.Services
         public async Task<int> AddGroupAsync(ProductGroup group)
         {
             using var connection = await _connectionFactory.CreateConnectionAsync();
-            var sql = "INSERT INTO productgroups (groupname, imageurl) VALUES (@GroupName, @ImageUrl) RETURNING id";
+            var sql = "INSERT INTO productgroups (groupname, imageurl, tracksstock) VALUES (@GroupName, @ImageUrl, @TracksStock) RETURNING id";
             return await connection.QuerySingleAsync<int>(sql, group);
         }
 
         public async Task<bool> UpdateGroupAsync(ProductGroup group)
         {
             using var connection = await _connectionFactory.CreateConnectionAsync();
-            var sql = "UPDATE productgroups SET groupname = @GroupName, imageurl = @ImageUrl WHERE id = @Id";
+            var sql = "UPDATE productgroups SET groupname = @GroupName, imageurl = @ImageUrl, tracksstock = @TracksStock WHERE id = @Id";
             var affectedRows = await connection.ExecuteAsync(sql, group);
             return affectedRows > 0;
         }

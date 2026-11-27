@@ -32,6 +32,10 @@
             <span>Billede</span>
             <InputFile OnChange="OnNewImageSelected" accept="image/*" />
         </label>
+        <label class="check-field">
+            <input type="checkbox" @bind="newGroupTracksStock" />
+            <span>Lagerstyring</span>
+        </label>
         <button class="btn-primary-action" disabled="@isBusy" @onclick="CreateGroup">Opret produkt</button>
     </div>
     @if (newImage is not null)
@@ -81,7 +85,14 @@ else
                     }
 
                     <p class="muted">
-                        @variants.Sum(v => v.StockQuantity) stk. på lager i alt · @variants.Count størrelser
+                        @if (group.TracksStock)
+                        {
+                            @($"{variants.Sum(v => v.StockQuantity)} stk. på lager i alt · {variants.Count} størrelser")
+                        }
+                        else
+                        {
+                            @($"Ingen lagerstyring – kan altid sælges · {variants.Count} størrelser")
+                        }
                     </p>
 
                     @if (confirmDeleteGroupId == group.Id)
@@ -96,6 +107,9 @@ else
                     {
                         <div class="form-row">
                             <button class="btn-small" @onclick="() => StartRename(group)">Omdøb</button>
+                            <button class="btn-small" disabled="@isBusy" @onclick="() => ToggleTracksStock(group)">
+                                @(group.TracksStock ? "Slå lagerstyring fra" : "Slå lagerstyring til")
+                            </button>
                             <label class="btn-small">
                                 @(string.IsNullOrWhiteSpace(group.ImageUrl) ? "Tilføj billede" : "Skift billede")
                                 <InputFile OnChange="@(e => ReplaceImage(group, e))" accept="image/*" style="display:none" />
@@ -122,7 +136,16 @@ else
                         <tr class="@(edit.IsDirty ? "row-dirty" : "")">
                             <td data-label="Størrelse"><input class="text-input" @bind="edit.Name" @bind:event="oninput" /></td>
                             <td data-label="Pris"><input class="text-input num" type="number" min="0" step="0.01" @bind="edit.Price" @bind:event="oninput" /></td>
-                            <td data-label="Lager"><input class="text-input num" type="number" min="0" step="1" @bind="edit.Stock" @bind:event="oninput" /></td>
+                            <td data-label="Lager">
+                                @if (group.TracksStock)
+                                {
+                                    <input class="text-input num" type="number" min="0" step="1" @bind="edit.Stock" @bind:event="oninput" />
+                                }
+                                else
+                                {
+                                    <span class="muted">Ingen</span>
+                                }
+                            </td>
                             <td class="row-actions">
                                 @if (confirmDeleteVariantId == variant.Id)
                                 {
@@ -141,7 +164,12 @@ else
                     <tr class="row-new">
                         <td data-label="Ny størrelse"><input class="text-input" @bind="newVariant.Name" placeholder="fx XL" /></td>
                         <td data-label="Pris"><input class="text-input num" type="number" min="0" step="0.01" @bind="newVariant.Price" /></td>
-                        <td data-label="Lager"><input class="text-input num" type="number" min="0" step="1" @bind="newVariant.Stock" /></td>
+                        <td data-label="Lager">
+                            @if (group.TracksStock)
+                            {
+                                <input class="text-input num" type="number" min="0" step="1" @bind="newVariant.Stock" />
+                            }
+                        </td>
                         <td class="row-actions">
                             <button class="btn-small btn-add-variant" disabled="@isBusy" @onclick="() => AddVariant(group)">+ Tilføj størrelse</button>
                         </td>
@@ -163,6 +191,7 @@ else
 
     private string newGroupName = string.Empty;
     private IBrowserFile? newImage;
+    private bool newGroupTracksStock = true;
 
     private int? renamingGroupId;
     private string renameValue = string.Empty;
@@ -236,7 +265,7 @@ else
                 return;
             }
 
-            var groupId = await ProductService.AddGroupAsync(new ProductGroup { GroupName = name });
+            var groupId = await ProductService.AddGroupAsync(new ProductGroup { GroupName = name, TracksStock = newGroupTracksStock });
 
             if (newImage is not null)
             {
@@ -253,6 +282,7 @@ else
             statusMessage = $"\"{name}\" blev oprettet. Tilføj størrelser, pris og lager nedenfor.";
             newGroupName = string.Empty;
             newImage = null;
+            newGroupTracksStock = true;
             await ReloadAsync();
         }
         catch (Exception ex)
@@ -292,7 +322,7 @@ else
                 return;
             }
 
-            await ProductService.UpdateGroupAsync(new ProductGroup { Id = group.Id, GroupName = name, ImageUrl = group.ImageUrl });
+            await ProductService.UpdateGroupAsync(new ProductGroup { Id = group.Id, GroupName = name, ImageUrl = group.ImageUrl, TracksStock = group.TracksStock });
             renamingGroupId = null;
             statusMessage = $"Produktet hedder nu \"{name}\".";
             await ReloadAsync();
@@ -300,6 +330,35 @@ else
         catch (Exception ex)
         {
             errorMessage = $"Kunne ikke omdøbe: {ex.Message}";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task ToggleTracksStock(ProductGroup group)
+    {
+        ClearMessages();
+        isBusy = true;
+        try
+        {
+            var tracks = !group.TracksStock;
+            await ProductService.UpdateGroupAsync(new ProductGroup
+            {
+                Id = group.Id,
+                GroupName = group.GroupName,
+                ImageUrl = group.ImageUrl,
+                TracksStock = tracks
+            });
+            statusMessage = tracks
+                ? $"Lagerstyring er slået til for \"{group.GroupName}\". Husk at sætte lagertal."
+                : $"\"{group.GroupName}\" kan nu altid sælges – lageret trækkes ikke ned.";
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Kunne ikke ændre lagerstyring: {ex.Message}";
         }
         finally
         {
@@ -373,7 +432,9 @@ else
                 StockQuantity = input.Stock
             });
 
-            statusMessage = $"{group.GroupName} {name} tilføjet med {input.Stock} stk.";
+            statusMessage = group.TracksStock
+                ? $"{group.GroupName} {name} tilføjet med {input.Stock} stk."
+                : $"{group.GroupName} {name} tilføjet.";
 
             // Behold prisen til næste størrelse, ryd resten.
             newVariants[group.Id] = new NewVariantInput { Price = input.Price };

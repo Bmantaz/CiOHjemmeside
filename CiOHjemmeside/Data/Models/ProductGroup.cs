@@ -9,6 +9,12 @@ namespace CiOHjemmeside.Data.Models
         public string GroupName { get; set; } = string.Empty;
         public string? ImageUrl { get; set; }
 
+        /// <summary>
+        /// false = ingen lagerstyring (fx klistermaerker): kan altid saelges,
+        /// og lageret traekkes ikke ned ved salg.
+        /// </summary>
+        public bool TracksStock { get; set; } = true;
+
         // Navigationsegenskab: En gruppe har mange varianter
         [NotMapped]
         public List<ProductVariant> Variants { get; set; } = new();

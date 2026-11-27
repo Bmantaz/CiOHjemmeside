@@ -20,7 +20,7 @@ namespace CiOHjemmeside.Data.Services
 
             const string sql = @"
                 SELECT 
-                    g.id, g.groupname, g.imageurl,
+                    g.id, g.groupname, g.imageurl, g.tracksstock,
                     v.id, v.productgroupid, v.variantname, v.stockquantity, v.price
                 FROM productgroups g
                 LEFT JOIN productvariants v ON g.id = v.productgroupid
@@ -98,25 +98,34 @@ namespace CiOHjemmeside.Data.Services
 
                     // 3. Lås varianten og verificér at der er nok på lager, før vi trækker fra det.
                     // FOR UPDATE forhindrer to samtidige salg i at overtrække samme variant.
-                    var currentStock = await connection.QuerySingleOrDefaultAsync<int?>(
-                        @"SELECT stockquantity FROM productvariants 
-                          WHERE variantname = @VariantName 
-                          AND productgroupid = (SELECT id FROM productgroups WHERE groupname = @ProductGroupName LIMIT 1)
-                          FOR UPDATE",
+                    var stock = await connection.QuerySingleOrDefaultAsync<StockRow>(
+                        @"SELECT v.stockquantity AS StockQuantity, g.tracksstock AS TracksStock
+                          FROM productvariants v
+                          JOIN productgroups g ON g.id = v.productgroupid
+                          WHERE v.variantname = @VariantName
+                          AND g.id = (SELECT id FROM productgroups WHERE groupname = @ProductGroupName LIMIT 1)
+                          FOR UPDATE OF v",
                         new { item.VariantName, item.ProductGroupName },
                         transaction);
 
-                    if (currentStock == null)
+                    if (stock == null)
                     {
                         throw new InvalidOperationException(
                             $"Varianten '{item.VariantName}' under '{item.ProductGroupName}' findes ikke på lager.");
                     }
 
-                    if (currentStock.Value < item.Quantity)
+                    // Uden lagerstyring (fx klistermaerker): salget registreres, lageret roeres ikke.
+                    if (!stock.TracksStock)
+                    {
+                        continue;
+                    }
+
+                    var currentStock = stock.StockQuantity;
+                    if (currentStock < item.Quantity)
                     {
                         throw new InvalidOperationException(
                             $"Ikke nok på lager af '{item.VariantName}' ({item.ProductGroupName}). " +
-                            $"Ønsket: {item.Quantity}, på lager: {currentStock.Value}.");
+                            $"Ønsket: {item.Quantity}, på lager: {currentStock}.");
                     }
 
                     // 4. Opdater det faktiske lager i databasen
@@ -258,6 +267,12 @@ namespace CiOHjemmeside.Data.Services
                 new { RangeStart = rangeStart, RangeEnd = rangeEnd })).ToList();
 
             return rows;
+        }
+
+        private class StockRow
+        {
+            public int StockQuantity { get; set; }
+            public bool TracksStock { get; set; }
         }
 
         private class SalesSummaryRow

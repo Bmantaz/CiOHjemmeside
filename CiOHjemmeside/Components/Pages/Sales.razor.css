@@ -151,6 +151,25 @@
     text-transform: uppercase;
 }
 
+/* Antal af produktet i kurven (vigtigt naar kortet tilfoejer direkte). */
+.product-cart-count {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.45rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #c8102e;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: bold;
+    border-radius: 999px;
+    box-shadow: 0 0 14px rgba(200, 16, 46, 0.5);
+}
+
 .product-card.sold-out .product-media img {
     filter: grayscale(1) brightness(0.45);
 }
@@ -294,6 +313,11 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+}
+
+/* Uden stoerrelsesboks: navnet bruger ogsaa boksens kolonne. */
+.cart-item-name-wide {
+    grid-column: 1 / 3;
 }
 
 .cart-item-price {

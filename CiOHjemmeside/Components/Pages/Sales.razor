@@ -33,7 +33,9 @@
             @foreach (var group in productGroups)
             {
                 var inStock = group.Variants.Sum(v => v.StockQuantity);
-                <div class="product-card @(inStock <= 0 ? "sold-out" : "")" @onclick="() => SelectProductGroup(group)">
+                var soldOutGroup = group.TracksStock && inStock <= 0;
+                var inCartCount = cart.Count(c => c.Group == group);
+                <div class="product-card @(soldOutGroup ? "sold-out" : "")" @onclick="() => SelectProductGroup(group)">
                     <div class="product-media">
                         @if (!string.IsNullOrEmpty(group.ImageUrl))
                         {
@@ -43,14 +45,28 @@
                         {
                             <span class="product-media-empty">CIO</span>
                         }
-                        @if (inStock <= 0)
+                        @if (soldOutGroup)
                         {
                             <span class="product-badge">Udsolgt</span>
+                        }
+                        @if (inCartCount > 0)
+                        {
+                            <span class="product-cart-count">@inCartCount</span>
                         }
                     </div>
                     <div class="product-info">
                         <span class="product-name">@group.GroupName</span>
-                        <span class="product-meta">@PriceLabel(group) &middot; @inStock på lager</span>
+                        <span class="product-meta">
+                            @PriceLabel(group)
+                            @if (group.TracksStock)
+                            {
+                                <text> &middot; @inStock på lager</text>
+                            }
+                            @if (group.Variants.Count == 1)
+                            {
+                                <text> &middot; tryk for at tilføje</text>
+                            }
+                        </span>
                     </div>
                 </div>
             }
@@ -93,8 +109,12 @@
                 @foreach (var item in cart)
                 {
                     <div class="cart-item">
-                        <span class="cart-item-size">@item.Variant.VariantName</span>
-                        <span class="cart-item-name">@item.Group.GroupName</span>
+                        @* Størrelsesboks kun når der er noget at vælge imellem (ikke "Standard"). *@
+                        @if (item.Group.Variants.Count > 1)
+                        {
+                            <span class="cart-item-size">@item.Variant.VariantName</span>
+                        }
+                        <span class="cart-item-name @(item.Group.Variants.Count > 1 ? "" : "cart-item-name-wide")">@item.Group.GroupName</span>
                         <span class="cart-item-price">@FormatKr(item.Variant.Price ?? 0m)</span>
                         <button class="btn-remove-item" @onclick="() => RemoveFromCart(item)" aria-label="Fjern @item.Group.GroupName @item.Variant.VariantName">×</button>
                     </div>
@@ -173,7 +193,7 @@
         <div class="modal-body variant-grid">
             @foreach (var variant in ProductSizeOrder.Sort(selectedGroup.Variants))
             {
-                var soldOut = variant.StockQuantity <= 0;
+                var soldOut = selectedGroup.TracksStock && variant.StockQuantity <= 0;
                 var inCart = cart.Count(c => c.Variant == variant);
                 <button class="btn-variant @(soldOut ? "disabled" : "") @(inCart > 0 ? "in-cart" : "")"
                         @onclick="() => AddToCart(selectedGroup, variant)"
@@ -183,7 +203,7 @@
                         <span class="variant-count">@inCart</span>
                     }
                     <span class="variant-name">@variant.VariantName</span>
-                    <span class="variant-stock">@(soldOut ? "Udsolgt" : $"{variant.StockQuantity} på lager")</span>
+                    <span class="variant-stock">@(soldOut ? "Udsolgt" : selectedGroup.TracksStock ? $"{variant.StockQuantity} på lager" : FormatKr(variant.Price ?? 0m))</span>
                 </button>
             }
         </div>
@@ -411,11 +431,30 @@
         await SessionStorage.SetAsync("CiO-ActiveSeller", name);
     }
 
-    private void SelectProductGroup(ProductGroup group) => selectedGroup = group;
+    private void SelectProductGroup(ProductGroup group)
+    {
+        // Kun én variant (fx klistermærke, patch): læg den direkte i kurven, intet ekstra vindue.
+        if (group.Variants.Count == 1)
+        {
+            AddToCart(group, group.Variants[0]);
+            return;
+        }
+
+        selectedGroup = group;
+    }
+
     private void CloseVariantModal() => selectedGroup = null;
 
     private void AddToCart(ProductGroup group, ProductVariant variant)
     {
+        // Uden lagerstyring kan varen altid sælges, og lagertallet røres ikke.
+        if (!group.TracksStock)
+        {
+            cart.Add((group, variant));
+            saleStatusMessage = string.Empty;
+            return;
+        }
+
         if (variant.StockQuantity > 0)
         {
             variant.StockQuantity--;
@@ -426,7 +465,10 @@
 
     private void RemoveFromCart((ProductGroup Group, ProductVariant Variant) item)
     {
-        item.Variant.StockQuantity++;
+        if (item.Group.TracksStock)
+        {
+            item.Variant.StockQuantity++;
+        }
         cart.Remove(item);
     }
 
