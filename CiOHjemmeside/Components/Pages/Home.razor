@@ -10,8 +10,8 @@
     </section>
 
     <section id="shows" class="content-section">
-        <h2 class="shows-title">Upcoming shows</h2>
-        <div class="shows-rule"><span class="shows-rule-accent"></span></div>
+        <h2 class="section-title">Upcoming shows</h2>
+        <div class="section-rule"></div>
 
         @if (isLoadingConcerts)
         {
@@ -19,7 +19,9 @@
         }
         else if (!upcomingConcerts.Any())
         {
-            <p class="muted">No upcoming shows found yet.</p>
+            <div class="section-frame section-empty">
+                <p class="muted">No shows announced right now. Follow us for new dates.</p>
+            </div>
         }
         else
         {
@@ -77,83 +79,133 @@
 
     </section>
 
-    <section id="music" class="content-section release-section">
-        <div>
-            <h2>Listen to us on Spotify</h2>
-            <p>Stream the album on major platforms and follow the latest drops.</p>
+    <section id="music" class="content-section">
+        <h2 class="section-title">Music</h2>
+        <div class="section-rule"></div>
+
+        <div class="section-frame music-frame">
+            <div class="music-info">
+                <span class="label">Latest release</span>
+                <span class="music-album">Glass Walls</span>
+                <p class="section-text">
+                    Out now. Stream it on all major platforms and follow us for the latest drops.
+                </p>
+                <a class="show-btn show-btn-event btn-auto" href="@LatestReleaseUrl" target="_blank" rel="noopener noreferrer">
+                    Open in Spotify <span class="show-arrow">&#8599;</span>
+                </a>
+            </div>
+            <iframe class="spotify-iframe"
+                    title="Glass Walls by Cursed Into Oblivion on Spotify"
+                    src="https://open.spotify.com/embed/track/@(LatestReleaseTrackId)?utm_source=generator&theme=0"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    loading="lazy"></iframe>
         </div>
-        <iframe class="spotify-iframe"
-                src="https://open.spotify.com/embed/artist/0UHWo7NpNBWTomTYIBS340?utm_source=generator&theme=0"
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy"></iframe>
     </section>
 
     <section id="videos" class="content-section">
-        <h2>Videos</h2>
+        <div class="section-head">
+            <h2 class="section-title">Videos</h2>
+            <a class="show-btn show-btn-event btn-auto" href="@YouTubeChannelUrl" target="_blank" rel="noopener noreferrer">
+                YouTube channel <span class="show-arrow">&#8599;</span>
+            </a>
+        </div>
+        <div class="section-rule"></div>
+
         <div class="video-thumbnail-grid">
             @foreach (var video in featuredVideos)
             {
-                <a class="video-card" href="@video.Url" target="_blank" rel="noopener noreferrer">
-                    <img src="@GetVideoThumbnailOrFallback(video.Url, video.FallbackImageUrl)" alt="@video.Title" />
+                <a class="video-card" href="@video.Url" target="_blank" rel="noopener noreferrer" aria-label="Watch @video.Title on YouTube">
+                    <img src="@GetVideoThumbnailOrFallback(video.Url, video.FallbackImageUrl)" alt="@video.Title" loading="lazy" />
+                    <span class="video-play" aria-hidden="true"></span>
                 </a>
             }
         </div>
     </section>
 
     <section id="bio" class="content-section">
-        <h2>Introduction: A Void in the Danish Metal Scene</h2>
-        <p>
-            Denmark boasts a proud metal tradition, yet the scene has lacked the atmospheric heaviness that defines
-            the international modern metal sound. That changes now. Cursed Into Oblivion has emerged from Vejle with
-            a clear mission: to introduce Denmark to a soundscape and an expression the nation has been needing.
-        </p>
-        <h2>The Sound: Innovation Meets Brutality</h2>
-        <p>
-            The band operates in a boundless territory between modern deathcore and metalcore, known for its heavy,
-            dissonant atmosphere and complex rhythmics. But Cursed Into Oblivion does not stop there.
-        </p>
-        <p>
-            By integrating elements of electronic music and theatrical devices, the band creates its own unique sonic
-            landscape. Cursed Into Oblivion is not here to participate, but to set a new standard for what Danish metal
-            can hold in terms of technical prowess and originality.
-        </p>
-        <p>
-            The debut album <strong>LIFE</strong> is a self-produced release built around hard riffs, dynamic vocals and
-            a live-focused sound made for clubs and festival stages.
-        </p>
-        <p>
-            Every track is engineered to hit hard live while keeping atmosphere and melody in the center.
-        </p>
+        <h2 class="section-title">Bio</h2>
+        <div class="section-rule"></div>
+
+        <div class="bio-grid">
+            <article class="section-frame bio-block">
+                <span class="label"><span class="label-index">01</span></span>
+                <h3 class="bio-heading">A void in the Danish metal scene</h3>
+                <p class="section-text">
+                    Denmark boasts a proud metal tradition, yet the scene has lacked the atmospheric heaviness that defines
+                    the international modern metal sound. That changes now. Cursed Into Oblivion has emerged from Vejle with
+                    a clear mission: to introduce Denmark to a soundscape and an expression the nation has been needing.
+                </p>
+                <p class="section-text">
+                    The debut album <strong>LIFE</strong> is a self-produced release built around hard riffs, dynamic vocals and
+                    a live-focused sound made for clubs and festival stages.
+                </p>
+            </article>
+
+            <article class="section-frame bio-block">
+                <span class="label"><span class="label-index">02</span></span>
+                <h3 class="bio-heading">Innovation meets brutality</h3>
+                <p class="section-text">
+                    The band operates in a boundless territory between modern deathcore and metalcore, known for its heavy,
+                    dissonant atmosphere and complex rhythmics. But Cursed Into Oblivion does not stop there.
+                </p>
+                <p class="section-text">
+                    By integrating elements of electronic music and theatrical devices, the band creates its own unique sonic
+                    landscape. Cursed Into Oblivion is not here to participate, but to set a new standard for what Danish metal
+                    can hold in terms of technical prowess and originality.
+                </p>
+                <p class="section-text">
+                    Every track is engineered to hit hard live while keeping atmosphere and melody in the center.
+                </p>
+            </article>
+        </div>
     </section>
 
-    <section id="gallery" class="content-section image-section">
+    <section id="gallery" class="content-section">
+        <h2 class="section-title">The band</h2>
+        <div class="section-rule"></div>
+
         <div class="band-photo">
-            <img src="@BandPhotoUrl" alt="Cursed Into Oblivion" class="full-band-image" />
-            @if (ShowBandPhotoStamp)
-            {
-                <span class="band-photo-stamp">Soon</span>
-            }
+            <img src="@BandPhotoUrl" class="full-band-image" loading="lazy"
+                 alt="Cursed Into Oblivion: @string.Join(", ", BandMembers.All.Select(m => m.Name))" />
         </div>
+        @* Samme rækkefølge som på billedet. Hvert navn fører til medlemmets bio-side. *@
         <div class="band-bio-grid">
-            <div class="member-bio"><strong>Henrik Mørch</strong><span>Drums</span></div>
-            <div class="member-bio"><strong>Sebastian Viuf</strong><span>Guitar</span></div>
-            <div class="member-bio"><strong>Bjarke Pallisgaard</strong><span>Vocals</span></div>
-            <div class="member-bio"><strong>Kristofer Ingi</strong><span>Guitar</span></div>
+            @foreach (var member in BandMembers.All)
+            {
+                <a class="member-bio" href="@($"/band/{member.Slug}")">
+                    <strong>@member.Name</strong>
+                    <span>@member.Role</span>
+                </a>
+            }
         </div>
     </section>
 
     <section id="contact" class="content-section">
-        <h2>Contact</h2>
-        <p>Booking & General inquiries: <a href="mailto:Cursedintooblivion00@gmail.com">Cursedintooblivion00@gmail.com</a></p>
+        <h2 class="section-title">Contact</h2>
+        <div class="section-rule"></div>
+
+        <div class="section-frame contact-frame">
+            <div class="contact-info">
+                <span class="label">Booking &amp; general inquiries</span>
+                <a class="contact-email" href="mailto:@ContactEmail">@ContactEmail</a>
+            </div>
+            <a class="show-btn show-btn-tickets btn-auto" href="mailto:@ContactEmail">
+                Send email <span class="show-arrow">&#8599;</span>
+            </a>
+        </div>
     </section>
 </div>
 
 @code {
-    // Bandbillede: laeg den nye fil i wwwroot/images og skift kun stien her.
-    private const string BandPhotoUrl = "/images/SPEAR%20LOGO.png";
+    // Bandbillede: laeg en ny fil i wwwroot/images og skift kun stien her.
+    // Skaleret ned til 2000px bredde (originalen var 7,9 MB).
+    private const string BandPhotoUrl = "/images/band-photo.jpg";
 
-    // Saet til false naar det rigtige bandbillede er paa plads.
-    private const bool ShowBandPhotoStamp = true;
+    // Seneste udgivelse i Music-sektionen. Ved ny udgivelse: skift id'et (fra Spotify-linket til sangen).
+    private const string LatestReleaseTrackId = "5nxXnrepsf30d9MCyHY8yT"; // Glass Walls
+    private const string LatestReleaseUrl = "https://open.spotify.com/track/" + LatestReleaseTrackId;
+    private const string YouTubeChannelUrl = "https://www.youtube.com/@CursedIntoOblivion";
+    private const string ContactEmail = "Cursedintooblivion00@gmail.com";
 
     private List<Concert> upcomingConcerts = new();
     private bool isLoadingConcerts = true;

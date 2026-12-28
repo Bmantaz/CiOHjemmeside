@@ -1,126 +1,144 @@
-﻿/* Frontpage refresh */
+﻿/* =====================================================================
+   Forside – hele siden bruger "Upcoming shows"-formsproget:
+   stor kondenseret titel, roed accent-streg, moerke rammer, smaa
+   spaerrede graa labels og roede/hvide knapper.
+   ===================================================================== */
+
 .home-page {
     position: relative;
     isolation: isolate;
     min-height: 100vh;
+    padding-bottom: 3rem;
+    font-family: Arial, Helvetica, sans-serif;
 }
 
-.home-page::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: url('/images/SPEAR%20LOGO.png') center center / cover no-repeat;
-    opacity: 0.1;
-    pointer-events: none;
-    z-index: -1;
-}
+    /* Spear-vandmaerke i baggrunden. */
+    .home-page::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: url('/images/SPEAR%20LOGO.png') center center / cover no-repeat;
+        opacity: 0.1;
+        pointer-events: none;
+        z-index: -1;
+    }
 
 .hero,
 .content-section {
     max-width: 1100px;
     margin: 0 auto;
-    padding: 1.5rem;
 }
 
 .hero {
-    padding-top: 3rem;
-    padding-bottom: 2rem;
+    padding: 3rem 1.5rem 2rem;
     text-align: center;
 }
 
+/* HEADER.png er kvadratisk med logoet i et smalt baand i midten:
+   beskaer den gennemsigtige luft over og under, saa hero'en ikke bliver et tomt felt. */
 .hero-logo {
+    display: block;
     width: min(880px, 100%);
     height: auto;
-    margin-bottom: 0.8rem;
+    aspect-ratio: 3 / 1;
+    margin: 0 auto;
+    object-fit: cover;
 }
 
 .content-section {
-    margin-top: 1rem;
-    margin-bottom: 1rem;
-    background: rgba(0, 0, 0, 0.68);
+    margin-top: 1.5rem;
+    padding: 2.2rem 2rem 2.4rem;
+    background: rgba(0, 0, 0, 0.72);
     border: 1px solid #1f1f1f;
+    scroll-margin-top: 4.5rem; /* Ankerlinks i menuen lander under den faste topbar */
 }
 
-.band-photo {
-    position: relative;
-    display: block;
+/* ---------- Faelles byggesten ---------- */
+
+.section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
 }
 
-.band-photo-stamp {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) rotate(-12deg);
-    font-family: 'Oswald', 'Haettenschweiler', Impact, 'Arial Narrow', sans-serif;
-    font-size: clamp(2.2rem, 7vw, 4.5rem);
-    letter-spacing: 0.18em;
-    text-indent: 0.18em;
-    text-transform: uppercase;
-    color: #e01e37;
-    border: 0.12em solid #e01e37;
-    border-radius: 0.1em;
-    padding: 0.18em 0.35em;
-    opacity: 0.88;
-    white-space: nowrap;
-    pointer-events: none;
-}
-
-/* object-fit: contain, saa baade et bredt bandfoto og det hoeje spear-logo passer uden beskaering. */
-.full-band-image {
-    display: block;
-    width: 100%;
-    max-height: 560px;
-    object-fit: contain;
-    border: 1px solid #2a2a2a;
-    background: #0a0a0a;
-}
-
-.release-section {
-    border-top: 1px solid #333;
-    border-bottom: 1px solid #333;
-}
-
-.release-section p {
-    color: #bdbdbd;
-}
-
-.spotify-iframe {
-    margin-top: 1rem;
-    width: 100%;
-    height: 352px;
-    border-radius: 12px;
-    border: 0;
-}
-
-.muted {
-    color: #8a8a8a;
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-.shows-title {
+.section-title {
     margin: 0;
     font-family: 'Oswald', 'Haettenschweiler', Impact, 'Arial Narrow', sans-serif;
     font-size: clamp(2.4rem, 6.5vw, 4.6rem);
     font-weight: 400;
     line-height: 0.95;
     letter-spacing: 0.01em;
+    text-transform: uppercase;
     color: #fff;
 }
 
-.shows-rule {
+.section-rule {
     position: relative;
-    margin: 1.1rem 0 1.8rem 0;
+    margin: 1.1rem 0 1.8rem;
     border-top: 1px solid #262626;
 }
 
-.shows-rule-accent {
-    position: absolute;
-    top: -2px;
-    left: 0;
-    width: 84px;
-    height: 3px;
-    background: #c8102e;
+    .section-rule::before {
+        content: "";
+        position: absolute;
+        top: -2px;
+        left: 0;
+        width: 84px;
+        height: 3px;
+        background: #c8102e;
+    }
+
+.section-frame {
+    border: 1px solid #232323;
+    background: rgba(8, 8, 8, 0.6);
 }
+
+.section-empty {
+    padding: 1.6rem 2rem;
+}
+
+.label {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: bold;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #6e6e6e;
+}
+
+.label-index {
+    margin-right: 0.6em;
+    color: #c8102e;
+}
+
+.section-text {
+    margin: 0 0 1rem;
+    max-width: 62ch;
+    font-size: 0.98rem;
+    line-height: 1.75;
+    color: #bdbdbd;
+}
+
+    .section-text:last-child {
+        margin-bottom: 0;
+    }
+
+    .section-text strong {
+        color: #fff;
+        letter-spacing: 0.04em;
+    }
+
+.muted {
+    margin: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #6e6e6e;
+}
+
+/* ---------- Shows ---------- */
 
 .shows-frame {
     border: 1px solid #232323;
@@ -144,7 +162,6 @@
 .show-row-head {
     padding: 1.15rem 0;
     border-bottom: 1px solid #232323;
-    font-family: Arial, Helvetica, sans-serif;
     font-size: 0.68rem;
     letter-spacing: 0.22em;
     text-transform: uppercase;
@@ -170,7 +187,6 @@
 }
 
 .show-location {
-    font-family: Arial, Helvetica, sans-serif;
     font-size: 0.85rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -178,13 +194,18 @@
 }
 
 .show-with {
-    font-family: Arial, Helvetica, sans-serif;
     font-size: 0.8rem;
     font-weight: bold;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #d8d8d8;
 }
+
+.show-dash {
+    color: #4a4a4a;
+}
+
+/* ---------- Knapper (bruges i hele forsiden) ---------- */
 
 .show-btn {
     display: inline-flex;
@@ -202,6 +223,18 @@
     border: 1px solid #333;
     color: #8a8a8a;
     white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+    .show-btn:hover {
+        text-decoration: none;
+    }
+
+/* Knap der ikke fylder hele cellen (uden for shows-tabellen). */
+.btn-auto {
+    width: auto;
+    min-width: 180px;
+    padding: 0.85rem 1.3rem;
 }
 
 .show-btn-tickets {
@@ -214,7 +247,6 @@
     .show-btn-tickets:hover {
         background: linear-gradient(180deg, #c4162a 0%, #93101c 100%);
         color: #fff;
-        text-decoration: none;
     }
 
 .show-btn-event {
@@ -225,7 +257,6 @@
     .show-btn-event:hover {
         background: #fff;
         color: #000;
-        text-decoration: none;
     }
 
 .show-btn-soldout {
@@ -242,73 +273,257 @@
     font-size: 0.9em;
 }
 
-.show-dash {
-    color: #4a4a4a;
-}
+/* ---------- Music ---------- */
 
-.shows-square {
-    width: min(420px, 100%);
-    aspect-ratio: 1 / 1;
-    margin: 1.5rem auto 0 auto;
-    border: 2px solid #2f2f2f;
-    background: transparent;
-}
-
-.video-thumbnail-grid {
-    margin-top: 1.2rem;
+.music-frame {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1rem;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+    gap: 2rem;
+    align-items: center;
+    padding: 2rem;
 }
 
-.video-card {
-    display: block;
-    border: 1px solid #2b2b2b;
-    text-decoration: none;
-    background: #0f0f0f;
-    overflow: hidden;
-}
-
-.video-card img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    display: block;
-}
-
-.video-card:hover {
-    border-color: #555;
-}
-
-.band-bio-grid {
-    margin-top: 1rem;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(140px, 1fr));
+.music-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 0.6rem;
 }
 
+.music-album {
+    font-family: 'Oswald', 'Haettenschweiler', Impact, 'Arial Narrow', sans-serif;
+    font-size: clamp(3.5rem, 9vw, 6.5rem);
+    line-height: 0.9;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.music-info .section-text {
+    margin: 0.4rem 0 0.8rem;
+}
+
+.spotify-iframe {
+    display: block;
+    width: 100%;
+    height: 352px;
+    border: 0;
+    border-radius: 12px;
+}
+
+/* ---------- Videos ---------- */
+
+.video-thumbnail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+}
+
+.video-card {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border: 1px solid #232323;
+    background: #0f0f0f;
+    text-decoration: none;
+    transition: border-color 0.15s ease;
+}
+
+    .video-card img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        transition: transform 0.35s ease, filter 0.35s ease;
+        filter: brightness(0.85);
+    }
+
+    .video-card:hover {
+        border-color: #c8102e;
+    }
+
+        .video-card:hover img {
+            transform: scale(1.04);
+            filter: brightness(1);
+        }
+
+/* Roed afspil-knap i midten, i samme stil som "Get tickets". */
+.video-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 64px;
+    height: 64px;
+    transform: translate(-50%, -50%);
+    border: 1px solid #e2313f;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(163, 18, 31, 0.9) 0%, rgba(125, 13, 23, 0.9) 100%);
+    box-shadow: 0 0 22px rgba(200, 16, 46, 0.45);
+    transition: transform 0.2s ease;
+}
+
+    .video-play::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 54%;
+        transform: translate(-50%, -50%);
+        border-style: solid;
+        border-width: 11px 0 11px 18px;
+        border-color: transparent transparent transparent #fff;
+    }
+
+.video-card:hover .video-play {
+    transform: translate(-50%, -50%) scale(1.1);
+}
+
+/* ---------- Bio ---------- */
+
+.bio-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+}
+
+.bio-block {
+    padding: 1.8rem 2rem 2rem;
+}
+
+/* Kun nummeret over overskriften (01, 02) – stort og roedt som i EPK-listerne. */
+.bio-block .label-index {
+    margin: 0;
+    font-family: 'Oswald', 'Haettenschweiler', Impact, 'Arial Narrow', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+}
+
+.bio-heading {
+    margin: 0.8rem 0 1.1rem;
+    font-family: 'Oswald', 'Haettenschweiler', Impact, 'Arial Narrow', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+/* ---------- The band ---------- */
+
+.band-photo {
+    position: relative;
+    display: block;
+}
+
+/* Bandbilledet vises i fuld bredde og naturlig hoejde, uden beskaering. */
+.full-band-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2000 / 1251; /* Holder pladsen mens billedet loader */
+    object-fit: cover;
+    border: 1px solid #232323;
+    background: #0a0a0a;
+}
+
+.band-bio-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+/* Hvert navn er et link til medlemmets bio-side. */
 .member-bio {
-    background: rgba(10, 10, 10, 0.75);
-    border: 1px solid #2a2a2a;
-    padding: 0.55rem 0.6rem;
+    display: block;
+    padding: 1.1rem 1rem 1rem;
+    border: 1px solid #232323;
+    background: rgba(8, 8, 8, 0.6);
+    color: inherit;
     text-align: center;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.member-bio strong {
-    display: block;
-    font-size: 0.85rem;
-    margin-bottom: 0.2rem;
+    .member-bio:hover,
+    .member-bio:focus-visible {
+        border-color: #c8102e;
+        background: rgba(200, 16, 46, 0.08);
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .member-bio strong {
+        display: block;
+        margin-bottom: 0.35rem;
+        font-family: 'Oswald', 'Haettenschweiler', Impact, 'Arial Narrow', sans-serif;
+        font-size: 1.35rem;
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #fff;
+    }
+
+    .member-bio span {
+        display: block;
+        font-size: 0.68rem;
+        font-weight: bold;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #6e6e6e;
+    }
+
+/* ---------- Contact ---------- */
+
+.contact-frame {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.8rem 2rem;
 }
 
-.member-bio span {
-    display: block;
-    font-size: 0.78rem;
-    color: #b3b3b3;
+.contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
+.contact-email {
+    font-family: 'Oswald', 'Haettenschweiler', Impact, 'Arial Narrow', sans-serif;
+    font-size: clamp(1.3rem, 3.2vw, 2.1rem);
+    letter-spacing: 0.03em;
+    color: #fff;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+    .contact-email:hover {
+        color: #e2313f;
+        text-decoration: none;
+    }
+
+/* ---------- Mobil ---------- */
+
+@media (max-width: 900px) {
+    .music-frame,
+    .bio-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 768px) {
     .hero {
         padding-top: 2rem;
+    }
+
+    .content-section {
+        margin-top: 1rem;
+        padding: 1.6rem 1rem 1.8rem;
     }
 
     .shows-frame {
@@ -349,7 +564,19 @@
         display: none;
     }
 
+    .music-frame,
+    .bio-block,
+    .contact-frame,
+    .section-empty {
+        padding: 1.3rem 1.1rem;
+    }
+
     .band-bio-grid {
         grid-template-columns: 1fr 1fr;
+    }
+
+    .contact-frame .show-btn,
+    .music-info .show-btn {
+        width: 100%;
     }
 }

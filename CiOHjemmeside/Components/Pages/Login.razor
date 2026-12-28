@@ -13,7 +13,10 @@
 
 <div class="login-container">
     <div class="login-box">
-        <h1>Member Access</h1>
+        <a href="/" aria-label="Cursed Into Oblivion – forside"><img class="login-logo" src="/images/HEADER.png" alt="Cursed Into Oblivion" /></a>
+        <p class="login-kicker">Members only</p>
+        <h1>Member access</h1>
+        <div class="login-rule"></div>
 
         <div class="form-group">
             <label for="username">Username</label>
@@ -30,16 +33,18 @@
             <div class="login-error">@errorMessage</div>
         }
 
-        <button class="btn btn-login" @onclick="HandleLogin" disabled="@isProcessing">
+        <button class="btn-login" @onclick="HandleLogin" disabled="@isProcessing">
             @if (isProcessing)
             {
                 <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
             }
             else
             {
-                <span>[ LOGIN ]</span>
+                <span>Log in &#8594;</span>
             }
         </button>
+
+        <a class="login-back" href="/">&#8592; Back to the website</a>
     </div>
 </div>
 

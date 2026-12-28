@@ -1,0 +1,39 @@
+@page "/band/{Slug}"
+@layout Layout.MainLayout
+@attribute [AllowAnonymous]
+
+@* Bio-side pr. bandmedlem. Indholdet kommer senere; indtil da "Under construction".
+   Genbruger EPK-stilen (wwwroot/epk.css): stor titel, rød streg, mørk ramme. *@
+
+<PageTitle>@(member?.Name ?? "Band") - Cursed Into Oblivion</PageTitle>
+
+<div class="epk">
+    <a class="epk-btn epk-btn-outline bio-return" href="/#gallery">&#8592; Return</a>
+
+    @if (member is null)
+    {
+        <h1 class="epk-title">Not found</h1>
+        <div class="epk-rule"></div>
+        <p class="epk-lead">There is no band member at this address.</p>
+    }
+    else
+    {
+        <h1 class="epk-title">@member.Name</h1>
+        <div class="epk-rule"></div>
+
+        <div class="epk-frame bio-construction">
+            <span class="bio-construction-tape" aria-hidden="true"></span>
+            <p class="bio-construction-title">Under construction</p>
+            <p class="epk-lead bio-construction-lead">The bio for @member.Name is on its way. Check back soon.</p>
+            <span class="bio-construction-tape" aria-hidden="true"></span>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Slug { get; set; }
+
+    private BandMembers.Member? member;
+
+    protected override void OnParametersSet() => member = BandMembers.FindBySlug(Slug);
+}

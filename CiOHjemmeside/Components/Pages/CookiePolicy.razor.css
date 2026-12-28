@@ -1,0 +1,53 @@
+.policy-return {
+    min-width: 0;
+    margin-bottom: 2rem;
+}
+
+/* Nummererede raekker som i shows-listen og EPK. */
+.policy-row {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.6rem 0;
+}
+
+    .policy-row + .policy-row {
+        border-top: 1px solid #1c1c1c;
+    }
+
+    .policy-row .epk-row-title {
+        margin: 0 0 0.7rem;
+    }
+
+    .policy-row .epk-row-index {
+        padding-top: 0.25rem;
+    }
+
+.policy-text {
+    margin: 0 0 0.7rem;
+    max-width: 70ch;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: #bdbdbd;
+}
+
+    .policy-text:last-child {
+        margin-bottom: 0;
+    }
+
+    .policy-text strong {
+        color: #fff;
+    }
+
+    .policy-text a {
+        color: #fff;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+@media (max-width: 640px) {
+    .policy-row {
+        grid-template-columns: 2.2rem minmax(0, 1fr);
+        gap: 0.8rem;
+    }
+}
