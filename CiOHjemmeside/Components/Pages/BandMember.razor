@@ -2,12 +2,13 @@
 @layout Layout.MainLayout
 @attribute [AllowAnonymous]
 
-@* Bio-side pr. bandmedlem. Indholdet kommer senere; indtil da "Under construction".
-   Genbruger EPK-stilen (wwwroot/epk.css): stor titel, rød streg, mørk ramme. *@
+@* Bio-side pr. bandmedlem: portræt i lodret ramme til venstre, tekst til højre.
+   Genbruger EPK-stilen (wwwroot/epk.css): stor titel, rød streg, mørk ramme.
+   Tekster ligger i Data/Models/BandMembers.cs – tomme felter vises som pladsholdere. *@
 
 <PageTitle>@(member?.Name ?? "Band") - Cursed Into Oblivion</PageTitle>
 
-<div class="epk">
+<div class="epk member-page">
     <a class="epk-btn epk-btn-outline bio-return" href="/#gallery">&#8592; Return</a>
 
     @if (member is null)
@@ -18,14 +19,110 @@
     }
     else
     {
-        <h1 class="epk-title">@member.Name</h1>
-        <div class="epk-rule"></div>
+        var bio = member.Bio;
+        <div class="member-layout">
+            <figure class="member-portrait">
+                <div class="member-portrait-frame">
+                    <img src="@member.PhotoUrl" alt="Portrait of @member.Name" />
+                </div>
+                <figcaption class="member-portrait-caption">
+                    <span class="member-portrait-index">@((index + 1).ToString("00"))</span>
+                    <span>@member.Role</span>
+                </figcaption>
+            </figure>
 
-        <div class="epk-frame bio-construction">
-            <span class="bio-construction-tape" aria-hidden="true"></span>
-            <p class="bio-construction-title">Under construction</p>
-            <p class="epk-lead bio-construction-lead">The bio for @member.Name is on its way. Check back soon.</p>
-            <span class="bio-construction-tape" aria-hidden="true"></span>
+            <div class="member-content">
+                <h1 class="epk-title">@member.Name</h1>
+                <div class="epk-rule"></div>
+
+                <section class="member-who">
+                    <h2 class="member-label">Who is @member.FirstName?</h2>
+                    @if (bio.WhoIs is { Length: > 0 })
+                    {
+                        @foreach (var paragraph in bio.WhoIs)
+                        {
+                            <p class="member-lead">@paragraph</p>
+                        }
+                    }
+                    else
+                    {
+                        <p class="member-placeholder">Placeholder: a short introduction to @member.FirstName – background, hometown and the road to Cursed Into Oblivion.</p>
+                    }
+                </section>
+
+                <div class="epk-frame member-sections">
+                    <section class="member-row">
+                        <span class="epk-row-index">01</span>
+                        <div>
+                            <h2 class="epk-row-title">Musical inspiration</h2>
+                            @if (bio.Inspiration is { Length: > 0 })
+                            {
+                                @foreach (var paragraph in bio.Inspiration)
+                                {
+                                    <p class="member-text">@paragraph</p>
+                                }
+                            }
+                            else
+                            {
+                                <p class="member-placeholder">Placeholder: the artists, records and moments that shaped @(member.FirstName)'s sound.</p>
+                            }
+                        </div>
+                    </section>
+
+                    <section class="member-row">
+                        <span class="epk-row-index">02</span>
+                        <div>
+                            <h2 class="epk-row-title">Musical development</h2>
+                            @if (bio.Development is { Length: > 0 })
+                            {
+                                @foreach (var paragraph in bio.Development)
+                                {
+                                    <p class="member-text">@paragraph</p>
+                                }
+                            }
+                            else
+                            {
+                                <p class="member-placeholder">Placeholder: how @member.FirstName started playing and grew into the role on @member.Role.ToLowerInvariant().</p>
+                            }
+                        </div>
+                    </section>
+
+                    <section class="member-row">
+                        <span class="epk-row-index">03</span>
+                        <div>
+                            <h2 class="epk-row-title">Gear</h2>
+                            @if (bio.Gear is { Length: > 0 })
+                            {
+                                <dl class="member-gear">
+                                    @foreach (var item in bio.Gear)
+                                    {
+                                        <div class="member-gear-item">
+                                            <dt>@item.Category</dt>
+                                            <dd>@item.Item</dd>
+                                        </div>
+                                    }
+                                </dl>
+                            }
+                            else
+                            {
+                                <p class="member-placeholder">Placeholder: the instruments, amps and electronics @member.FirstName uses live and in the studio.</p>
+                            }
+                        </div>
+                    </section>
+                </div>
+
+                @* Bladr videre til de andre medlemmer uden at gå tilbage til forsiden. *@
+                <nav class="member-nav" aria-label="Other band members">
+                    <a class="member-nav-link" href="@($"/band/{previous.Slug}")">
+                        <span class="member-label">&#8592; Previous</span>
+                        <span class="member-nav-name">@previous.Name</span>
+                    </a>
+                    <a class="member-nav-link member-nav-next" href="@($"/band/{next.Slug}")">
+                        <span class="member-label">Next &#8594;</span>
+                        <span class="member-nav-name">@next.Name</span>
+                    </a>
+                </nav>
+            </div>
         </div>
     }
 </div>
@@ -34,6 +131,18 @@
     [Parameter] public string? Slug { get; set; }
 
     private BandMembers.Member? member;
+    private int index;
+    private BandMembers.Member previous = BandMembers.All[0];
+    private BandMembers.Member next = BandMembers.All[0];
 
-    protected override void OnParametersSet() => member = BandMembers.FindBySlug(Slug);
+    protected override void OnParametersSet()
+    {
+        member = BandMembers.FindBySlug(Slug);
+        if (member is null) return;
+
+        var all = BandMembers.All;
+        index = all.ToList().IndexOf(member);
+        previous = all[(index - 1 + all.Count) % all.Count];
+        next = all[(index + 1) % all.Count];
+    }
 }
