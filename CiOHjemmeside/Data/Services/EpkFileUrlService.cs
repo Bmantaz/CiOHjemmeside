@@ -13,7 +13,11 @@ namespace CiOHjemmeside.Data.Services
     /// </summary>
     public interface IEpkFileUrlService
     {
+        /// <summary>Link der viser filen i browseren (PDF-viewer / billede).</summary>
         string FileUrl(int assetId);
+
+        /// <summary>Samme fil, men serveret som download.</summary>
+        string DownloadUrl(int assetId);
         string ThumbUrl(int assetId);
         bool IsValid(string kind, int assetId, string? token);
     }
@@ -36,6 +40,8 @@ namespace CiOHjemmeside.Data.Services
         }
 
         public string FileUrl(int assetId) => $"/epk-file/{assetId}?t={CreateToken(FileKind, assetId)}";
+
+        public string DownloadUrl(int assetId) => FileUrl(assetId) + "&dl=1";
 
         public string ThumbUrl(int assetId) => $"/epk-thumb/{assetId}?t={CreateToken(ThumbKind, assetId)}";
 

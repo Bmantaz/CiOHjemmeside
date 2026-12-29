@@ -67,7 +67,7 @@ else if (Gallery)
                         <a class="epk-btn epk-btn-outline" href="@FileUrl(asset)" target="_blank" rel="noopener noreferrer">
                             View <span class="epk-arrow">&#8599;</span>
                         </a>
-                        <a class="epk-btn epk-btn-primary" href="@FileUrl(asset)" download="@asset.FileName">Download</a>
+                        <a class="epk-btn epk-btn-primary" href="@EpkFileUrls.DownloadUrl(asset.Id)" download="@asset.FileName">Download</a>
                     </div>
 
                     <AuthorizeView Roles="Admin" Context="adminCtx">
@@ -93,7 +93,7 @@ else
                     <a class="epk-btn epk-btn-outline" href="@FileUrl(asset)" target="_blank" rel="noopener noreferrer">
                         View <span class="epk-arrow">&#8599;</span>
                     </a>
-                    <a class="epk-btn epk-btn-primary" href="@FileUrl(asset)" download="@asset.FileName">Download</a>
+                    <a class="epk-btn epk-btn-primary" href="@EpkFileUrls.DownloadUrl(asset.Id)" download="@asset.FileName">Download</a>
                 </div>
 
                 <AuthorizeView Roles="Admin" Context="adminCtx">

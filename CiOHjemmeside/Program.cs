@@ -98,7 +98,8 @@ app.MapRazorComponents<App>()
 
 // Serverer EPK-filer og thumbnails direkte fra databasen. Kraever et signeret link (?t=),
 // som kun udstedes til brugere med EPK-adgang. Uden gyldigt link: 404.
-app.MapGet("/epk-file/{id:int}", async (int id, string? t, IEpkAssetService assetService, IEpkFileUrlService epkUrls) =>
+// "View" viser filen i browseren (Content-Disposition: inline), "Download" (?dl=1) gemmer den.
+app.MapGet("/epk-file/{id:int}", async (int id, string? t, string? dl, HttpContext http, IEpkAssetService assetService, IEpkFileUrlService epkUrls) =>
 {
     if (!epkUrls.IsValid(EpkFileUrlService.FileKind, id, t))
     {
@@ -106,9 +107,21 @@ app.MapGet("/epk-file/{id:int}", async (int id, string? t, IEpkAssetService asse
     }
 
     var file = await assetService.GetFileAsync(id);
-    return file is null
-        ? Results.NotFound()
-        : Results.File(file.Content, file.ContentType, file.FileName);
+    if (file is null)
+    {
+        return Results.NotFound();
+    }
+
+    if (dl == "1")
+    {
+        return Results.File(file.Content, file.ContentType, file.FileName);
+    }
+
+    // Inline + filnavn: browseren viser PDF/billede, men "Gem som" foreslaar stadig det rigtige navn.
+    var disposition = new Microsoft.Net.Http.Headers.ContentDispositionHeaderValue("inline");
+    disposition.SetHttpFileName(file.FileName);
+    http.Response.Headers.ContentDisposition = disposition.ToString();
+    return Results.File(file.Content, file.ContentType);
 });
 
 app.MapGet("/epk-thumb/{id:int}", async (int id, string? t, IEpkAssetService assetService, IEpkFileUrlService epkUrls) =>
