@@ -1,208 +1,437 @@
-﻿/* Header-styling (Måned + knapper) */
-.calendar-header {
+﻿/* =====================================================================
+   Bandkalender – samme formsprog som resten af siden: kondenseret
+   display-font, roed accent-streg, moerke rammer, smaa spaerrede labels.
+   ===================================================================== */
+
+.cal {
+    --cal-red: #c8102e;
+    --cal-display: 'Oswald', 'Haettenschweiler', Impact, 'Arial Narrow', sans-serif;
+    /* Farver pr. type (bruges af chips, legend, typevaelger og agenda) */
+    --type-gig: #c8102e;
+    --type-practice: #3d7bfd;
+    --type-discord: #7c5cff;
+    --type-other: #8a8a8a;
+    --type-unavailable: #e0a800;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #d8d8d8;
+}
+
+/* ---------- Hoved ---------- */
+
+.cal-head {
     display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
     justify-content: space-between;
+    gap: 1rem 1.5rem;
+}
+
+.cal-kicker {
+    margin: 0 0 0.35rem;
+    font-size: 0.65rem;
+    font-weight: bold;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #6e6e6e;
+}
+
+.cal-title {
+    margin: 0;
+    font-family: var(--cal-display);
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-weight: 400;
+    line-height: 0.95;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.cal-rule {
+    position: relative;
+    margin: 1rem 0 1.2rem;
+    border-top: 1px solid #262626;
+}
+
+    .cal-rule::before {
+        content: "";
+        position: absolute;
+        top: -2px;
+        left: 0;
+        width: 84px;
+        height: 3px;
+        background: var(--cal-red);
+    }
+
+.cal-rule-small {
+    margin: 0.7rem 0 0.9rem;
+}
+
+    .cal-rule-small::before {
+        width: 48px;
+    }
+
+.cal-controls {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    margin-bottom: 1.5rem;
+    gap: 0.5rem;
 }
 
-    .calendar-header h2 {
-        margin: 0;
-        color: #fff;
-    }
-
-/* TILFØJET: Knap til at oprette event */
-.btn-add-event {
-    background-color: #198754; /* Grøn */
-    color: #fff;
-    border: none;
-    border-radius: 0;
-    padding: 0.5rem 1rem;
-    text-transform: uppercase;
-    font-size: 0.9rem;
-    font-family: 'Arial Black', 'Impact', sans-serif;
-    cursor: pointer;
-}
-
-    .btn-add-event:hover {
-        background-color: #157347;
-    }
-
-.btn-nav {
-    background: none;
-    border: 1px solid #555;
-    color: #fff;
-    font-size: 1.5rem;
-    padding: 0.25rem 1rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    min-width: 52px;
-    text-align: center;
-}
-
-    .btn-nav:hover {
-        background-color: #333;
-        border-color: #777;
-    }
-
-/* Selve kalender-grid'et */
-.calendar-grid {
-    display: grid;
-    grid-template-columns: 70px repeat(7, 1fr); /* Week number + 7 days */
-    gap: 1px;
-    background-color: #333;
+.cal-nav {
+    width: 2.8rem;
+    height: 2.8rem;
+    padding: 0;
+    background: transparent;
     border: 1px solid #333;
-}
-
-.calendar-day-header {
-    background-color: #0a0a0a;
-    color: #888;
-    padding: 0.5rem;
-    text-align: center;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-.calendar-week-header {
-    background-color: #0a0a0a;
-    color: #888;
-    padding: 0.5rem;
-    text-align: center;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-.calendar-week-number {
-    background-color: #0a0a0a;
-    color: #888;
-    padding: 0.5rem;
-    text-align: center;
-    font-size: 0.85rem;
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-.calendar-week-header {
-    background-color: #0a0a0a;
-    color: #888;
-    padding: 0.5rem;
-    text-align: center;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-.calendar-week-number {
-    background-color: #0a0a0a;
-    color: #888;
-    padding: 0.5rem;
-    text-align: center;
-    font-size: 0.85rem;
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-.calendar-day {
-    min-height: 120px;
-    background-color: #121212;
-    padding: 0.5rem;
-    transition: background-color 0.2s ease;
+    color: #fff;
+    font-size: 1.6rem;
+    line-height: 1;
     cursor: pointer;
 }
 
-    .calendar-day:hover {
-        background-color: #1f1f1f;
+    .cal-nav:hover {
+        border-color: #fff;
     }
 
-/* Dage fra forrige/næste måned (tomme felter) */
-.other-month {
-    background-color: #0a0a0a;
-    cursor: default;
-}
+/* ---------- Knapper ---------- */
 
-.day-number {
+.cal-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.8rem;
+    padding: 0 1.1rem;
+    border: 1px solid #333;
+    border-radius: 0;
+    background: transparent;
+    color: #ddd;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 0.9rem;
-    color: #999;
+    font-size: 0.7rem;
+    font-weight: bold;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-/* Fremhæv i dag */
-.today {
-    background-color: #181818;
-}
-
-    .today .day-number {
-        color: #fff;
-        font-weight: bold;
+    .cal-btn:disabled {
+        opacity: 0.5;
+        cursor: default;
     }
 
-/* Event-visning (chips) */
-.day-events {
-    margin-top: 0.5rem;
+.cal-btn-primary {
+    background: linear-gradient(180deg, #a3121f 0%, #7d0d17 100%);
+    border-color: #e2313f;
+    color: #fff;
+    box-shadow: 0 0 18px rgba(200, 16, 46, 0.3);
+}
+
+    .cal-btn-primary:hover:not(:disabled) {
+        background: linear-gradient(180deg, #c4162a 0%, #93101c 100%);
+    }
+
+.cal-btn-outline {
+    border-color: #cfcfcf;
+    color: #fff;
+}
+
+    .cal-btn-outline:hover {
+        background: #fff;
+        color: #000;
+    }
+
+.cal-btn-ghost:hover {
+    border-color: #888;
+    color: #fff;
+}
+
+.cal-btn-delete {
+    color: #ff6b7a;
+    border-color: #4a141b;
+}
+
+.cal-btn-danger {
+    background: #a3121f;
+    border-color: #e2313f;
+    color: #fff;
+}
+
+/* ---------- Farvekoder ---------- */
+
+.cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    margin-bottom: 1.2rem;
+    font-size: 0.65rem;
+    font-weight: bold;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #8a8a8a;
+}
+
+.cal-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.cal-swatch {
+    width: 10px;
+    height: 10px;
+    background: var(--type-color);
+}
+
+.cal-type-gig { --type-color: var(--type-gig); }
+.cal-type-practice { --type-color: var(--type-practice); }
+.cal-type-discord { --type-color: var(--type-discord); }
+.cal-type-other { --type-color: var(--type-other); }
+.cal-type-unavailable { --type-color: var(--type-unavailable); }
+
+/* ---------- Layout: maaned + "kommende" ---------- */
+
+.cal-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+/* ---------- Maanedsgitter ---------- */
+
+.cal-grid {
+    display: grid;
+    grid-template-columns: 44px repeat(7, minmax(0, 1fr));
+    border: 1px solid #232323;
+    background: rgba(8, 8, 8, 0.7);
+}
+
+.cal-colhead {
+    padding: 0.7rem 0.6rem;
+    border-bottom: 1px solid #232323;
+    font-size: 0.62rem;
+    font-weight: bold;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #6e6e6e;
+}
+
+.cal-weekcol,
+.cal-weeknum {
+    text-align: center;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.cal-weeknum {
+    padding-top: 0.6rem;
+    border-bottom: 1px solid #1a1a1a;
+    font-size: 0.7rem;
+    color: #4f4f4f;
+}
+
+.cal-day {
+    min-height: 118px;
+    min-width: 0;
+    padding: 0.45rem 0.4rem 0.5rem;
+    border-left: 1px solid #1a1a1a;
+    border-bottom: 1px solid #1a1a1a;
+    cursor: pointer;
+    transition: background 0.12s ease;
+}
+
+    .cal-day:hover {
+        background: rgba(255, 255, 255, 0.035);
+    }
+
+    .cal-day.is-weekend {
+        background: rgba(255, 255, 255, 0.015);
+    }
+
+    .cal-day.is-other {
+        opacity: 0.38;
+    }
+
+.cal-daynum {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.7rem;
+    height: 1.7rem;
+    margin: 0 0 0.3rem 0.1rem;
+    font-family: var(--cal-display);
+    font-size: 1.05rem;
+    color: #bdbdbd;
+}
+
+.cal-day.is-today .cal-daynum {
+    background: var(--cal-red);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(200, 16, 46, 0.5);
+}
+
+.cal-day-events {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
 }
 
-/* OPDATERET: Nu er det en <button> */
-.event-chip {
+/* Event-chip: farvet kant i venstre side, moerk baggrund. */
+.cal-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
     width: 100%;
-    padding: 2px 6px;
-    font-size: 0.75rem;
-    border-radius: 4px;
-    background-color: #555;
+    min-width: 0;
+    padding: 0.28rem 0.4rem;
+    border: 0;
+    border-left: 3px solid var(--type-color);
+    background: color-mix(in srgb, var(--type-color) 22%, #0b0b0b);
     color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     font-family: Arial, Helvetica, sans-serif;
-    border: none;
+    font-size: 0.72rem;
+    line-height: 1.25;
     text-align: left;
     cursor: pointer;
 }
 
-    .event-chip:hover {
-        opacity: 0.8;
+    .cal-chip:hover {
+        background: color-mix(in srgb, var(--type-color) 40%, #0b0b0b);
     }
 
-    /* Farver baseret på EventType */
-    .event-chip.practice {
-        background-color: #0d6efd; /* Blå */
+    /* Flerdags-events: fortsaetter fra/til naboen. */
+    .cal-chip.is-continued {
+        border-left-style: dashed;
     }
 
-    .event-chip.gig {
-        background-color: #dc3545; /* Rød */
-    }
+        .cal-chip.is-continued .cal-chip-text {
+            opacity: 0.75;
+        }
 
-    .event-chip.discord {
-        background-color: #198754; /* Grøn */
-    }
-
-    .event-chip.other {
-        background-color: #6c757d; /* Grå */
-    }
-
-/* Unavailable (Kan ikke) large red cross */
-.day-unavailable {
-    color: #fff;
-    background: #b02a37;
-    width: 100%;
-    padding: 6px 0;
-    text-align: center;
-    font-size: 1.2rem;
+.cal-chip-time {
+    flex: 0 0 auto;
     font-weight: bold;
-    border-radius: 4px;
+    font-size: 0.66rem;
+    color: #d8d8d8;
 }
 
+.cal-chip-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 
-/* === MODAL STYLING TILFØJET === */
+/* "Kan ikke": gult med kryds og navnet paa personen. */
+.cal-chip.cal-type-unavailable {
+    background: rgba(224, 168, 0, 0.12);
+    color: #f2d27a;
+    font-weight: bold;
+}
+
+.cal-chip-x {
+    flex: 0 0 auto;
+    font-size: 0.7rem;
+}
+
+.cal-chip-initial {
+    display: none;
+}
+
+/* ---------- Kommende ---------- */
+
+.cal-agenda {
+    padding: 1.2rem 1.2rem 1rem;
+    border: 1px solid #232323;
+    background: rgba(8, 8, 8, 0.7);
+}
+
+.cal-agenda-title {
+    margin: 0;
+    font-family: var(--cal-display);
+    font-size: 1.7rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.cal-agenda-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.cal-agenda-item {
+    display: grid;
+    grid-template-columns: 5.6rem minmax(0, 1fr);
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.7rem 0 0.7rem 0.7rem;
+    border: 0;
+    border-left: 3px solid var(--type-color);
+    border-bottom: 1px solid #1c1c1c;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+    .cal-agenda-item:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+.cal-agenda-date {
+    font-size: 0.66rem;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9d9d9d;
+}
+
+.cal-agenda-main {
+    min-width: 0;
+}
+
+.cal-agenda-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--cal-display);
+    font-size: 1.05rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.cal-agenda-meta {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.72rem;
+    color: #7a7a7a;
+}
+
+.cal-empty {
+    margin: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #6e6e6e;
+}
+
+.cal-error {
+    margin: 0.8rem 0 0;
+    color: #ff6b7a;
+    font-size: 0.85rem;
+}
+
+/* ---------- Modal ---------- */
+
 .modal-backdrop {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(0, 0, 0, 0.7);
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
     z-index: 1040;
 }
 
@@ -211,10 +440,15 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 90%;
+    width: 92%;
     max-width: 600px;
-    background-color: #1a1a1a;
-    border: 1px solid #444;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    background: #0b0b0b;
+    border: 1px solid #2a2a2a;
+    border-top: 3px solid var(--cal-red, #c8102e);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
     z-index: 1050;
     font-family: Arial, Helvetica, sans-serif;
 }
@@ -222,120 +456,233 @@
 .modal-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid #333;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.2rem 1.5rem 1rem;
+    border-bottom: 1px solid #1c1c1c;
 }
 
     .modal-header h3 {
         margin: 0;
-        font-family: 'Arial Black', 'Impact', sans-serif;
+        font-family: 'Oswald', 'Haettenschweiler', Impact, 'Arial Narrow', sans-serif;
+        font-size: 1.9rem;
+        font-weight: 400;
+        line-height: 1;
+        text-transform: uppercase;
+        color: #fff;
+        overflow-wrap: anywhere;
+    }
+
+    .modal-header .cal-kicker {
+        margin-bottom: 0.3rem;
     }
 
 .btn-close-modal {
-    background: none;
-    border: none;
-    color: #888;
-    font-size: 2rem;
-    line-height: 1;
+    flex: 0 0 auto;
+    width: 2.6rem;
+    height: 2.6rem;
     padding: 0;
+    background: none;
+    border: 1px solid #333;
+    color: #9a9a9a;
+    font-size: 1.6rem;
+    line-height: 1;
     cursor: pointer;
 }
 
     .btn-close-modal:hover {
+        border-color: #fff;
         color: #fff;
     }
 
 .modal-body {
-    padding: 1.5rem;
-    max-height: 70vh;
+    padding: 1.2rem 1.5rem 1.4rem;
     overflow-y: auto;
 }
 
-.form-group-modal {
-    margin-bottom: 1rem;
-}
-
-    .form-group-modal label {
-        display: block;
-        margin-bottom: .5rem;
-        text-transform: uppercase;
-        font-size: 0.8rem;
-        color: #888;
-    }
-
-.form-control-modal {
-    width: 100%;
-    padding: 0.5rem;
-    background-color: #0a0a0a;
-    color: #f0f0f0;
-    border: 1px solid #333;
-    border-radius: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 1rem;
-}
-
-    .form-control-modal:disabled {
-        background-color: #111;
-        color: #555;
-    }
-
-.form-group-modal-split {
-    display: flex;
-    gap: 1.5rem;
-}
-
-    .form-group-modal-split .form-group-modal {
-        flex: 1;
-    }
-
-
 .modal-footer {
     display: flex;
-    justify-content: space-between; /* Slet-knap til venstre, resten til højre */
-    gap: 1rem;
+    justify-content: space-between;
+    gap: 0.6rem;
     padding: 1rem 1.5rem;
-    background-color: #121212;
-    border-top: 1px solid #333;
+    border-top: 1px solid #1c1c1c;
 }
 
-.modal-footer-right {
-    display: flex;
+    .modal-footer > div {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+.cal-field {
+    margin-bottom: 1rem;
+    min-width: 0;
+}
+
+.cal-label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: 0.62rem;
+    font-weight: bold;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #6e6e6e;
+}
+
+.cal-input {
+    width: 100%;
+    padding: 0.7rem 0.8rem;
+    background: #050505;
+    border: 1px solid #333;
+    border-radius: 0;
+    color: #f0f0f0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.95rem;
+    color-scheme: dark;
+}
+
+    .cal-input:focus {
+        outline: none;
+        border-color: var(--cal-red, #c8102e);
+        box-shadow: 0 0 0 1px var(--cal-red, #c8102e);
+    }
+
+textarea.cal-input {
+    resize: vertical;
+}
+
+.cal-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 1rem;
 }
 
-.btn-cancel, .btn-save, .btn-delete-modal {
-    border-radius: 0;
-    padding: 0.5rem 1.5rem;
+.cal-typepicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.cal-typebtn {
+    padding: 0.55rem 0.8rem;
+    border: 1px solid #333;
+    border-left: 3px solid var(--type-color);
+    background: transparent;
+    color: #bdbdbd;
+    font-size: 0.72rem;
+    font-weight: bold;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    font-family: 'Arial Black', 'Impact', sans-serif;
+    cursor: pointer;
+}
+
+    .cal-typebtn:hover {
+        color: #fff;
+        border-color: #666;
+        border-left-color: var(--type-color);
+    }
+
+    .cal-typebtn.is-active {
+        background: color-mix(in srgb, var(--type-color) 28%, #0b0b0b);
+        border-color: var(--type-color);
+        color: #fff;
+    }
+
+.cal-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    color: #ccc;
+    cursor: pointer;
+}
+
+    .cal-check input {
+        width: 1.1rem;
+        height: 1.1rem;
+        accent-color: var(--cal-red, #c8102e);
+    }
+
+.cal-who {
+    margin: 0 0 1rem;
+    padding: 0.75rem 0.9rem;
+    border-left: 3px solid var(--type-unavailable, #e0a800);
+    background: rgba(224, 168, 0, 0.08);
     font-size: 0.9rem;
-    border: none;
+    color: #ddd;
 }
 
-.btn-cancel {
-    background-color: #555;
-    color: #fff;
-}
-
-    .btn-cancel:hover {
-        background-color: #666;
+    .cal-who strong {
+        color: #f2d27a;
     }
 
-.btn-save {
-    background-color: #198754;
-    color: #fff;
+/* Opsummering af perioden, saa man kan se praecis hvad der gemmes. */
+.cal-summary {
+    margin: 0 0 1rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    color: #9d9d9d;
 }
 
-    .btn-save:hover {
-        background-color: #157347;
-    }
-
-.btn-delete-modal {
-    background-color: #dc3545;
-    color: #fff;
+.cal-created {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #7a7a7a;
 }
 
-    .btn-delete-modal:hover {
-        background-color: #b02a37;
+    .cal-created strong {
+        color: #ccc;
     }
+
+/* ---------- Smal skaerm ---------- */
+
+@media (max-width: 1100px) {
+    .cal-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .cal-grid {
+        grid-template-columns: 0 repeat(7, minmax(0, 1fr));
+    }
+
+    .cal-weekcol,
+    .cal-weeknum {
+        visibility: hidden;
+        overflow: hidden;
+    }
+
+    .cal-day {
+        min-height: 72px;
+        padding: 0.25rem 0.15rem;
+    }
+
+    .cal-chip {
+        padding: 0.15rem 0.2rem;
+        font-size: 0.6rem;
+    }
+
+    .cal-chip-time {
+        display: none;
+    }
+
+    .cal-chip-full {
+        display: none;
+    }
+
+    .cal-chip-initial {
+        display: inline;
+    }
+
+    .cal-split {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .cal-colhead {
+        padding: 0.5rem 0.2rem;
+        letter-spacing: 0.08em;
+        text-align: center;
+    }
+}

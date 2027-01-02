@@ -70,6 +70,9 @@ namespace CiOHjemmeside.Data.Services
                 -- Nullable, fordi aeldre salg ikke har en saelger (vises som 'Ukendt').
                 ALTER TABLE sales ADD COLUMN IF NOT EXISTS sellername TEXT NULL;
 
+                -- Heldags-events i kalenderen. Aeldre raekker er false; Kan ikke (Unavailable) behandles altid som hel dag i koden.
+                ALTER TABLE calendarevents ADD COLUMN IF NOT EXISTS isallday BOOLEAN NOT NULL DEFAULT false;
+
                 DO $$
                 BEGIN
                     IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'calendarevents_eventtype_check') THEN

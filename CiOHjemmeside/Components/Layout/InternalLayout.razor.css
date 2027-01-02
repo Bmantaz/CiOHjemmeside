@@ -1,73 +1,113 @@
-﻿.internal-page {
+﻿/* =====================================================================
+   Medlemsomraadets topbar – samme stil som den offentlige side:
+   smaa spaerrede versaler og roed streg under aktivt/hover menupunkt.
+   NavLink er en child-komponent, saa dens <a> kraever ::deep for at
+   scoped CSS rammer (derfor var linkene blaa foer).
+   ===================================================================== */
+
+.internal-page {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
 }
 
 .internal-nav {
+    position: sticky;
+    top: 0;
+    z-index: 500;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    padding: 0 2rem;
-    height: 3.5rem;
-    background-color: #000;
-    border-bottom: 1px solid #333;
+    gap: 0.5rem 1.5rem;
+    min-height: 3.75rem;
+    padding: 0.5rem 2rem;
+    background: rgba(8, 8, 8, 0.95);
+    border-bottom: 1px solid #1f1f1f;
 }
 
 .nav-brand {
-    font-family: 'Arial Black', 'Impact', sans-serif;
+    font-family: 'Oswald', 'Haettenschweiler', Impact, 'Arial Narrow', sans-serif;
+    font-size: 1.35rem;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #fff;
-    font-size: 1.1rem;
 }
 
 .nav-links {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    gap: 0.3rem 1.4rem;
 }
 
-.nav-link {
-    font-family: Arial, Helvetica, sans-serif;
-    color: #888;
-    text-decoration: none;
-    padding: 0 1rem;
-    text-transform: uppercase;
-    font-size: 0.9rem;
-    font-weight: bold;
-}
-
-    .nav-link:hover {
-        color: #fff;
+    .nav-links ::deep .nav-link,
+    .logout-button {
+        position: relative;
+        padding: 0.4rem 0;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 0.68rem;
+        font-weight: bold;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        text-decoration: none;
+        white-space: nowrap;
+        color: #8a8a8a;
+        transition: color 0.15s ease;
     }
 
-    /* Viser den aktive side */
-    .nav-link.active {
-        color: #fff;
-    }
+        .nav-links ::deep .nav-link::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0.18em;
+            bottom: -2px;
+            height: 2px;
+            background: #c8102e;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.2s ease;
+        }
 
-/* RETTET: Styling til "Log Ud"-knappen */
+        .nav-links ::deep .nav-link:hover,
+        .nav-links ::deep .nav-link.active {
+            color: #fff;
+            text-decoration: none;
+        }
+
+            .nav-links ::deep .nav-link:hover::after,
+            .nav-links ::deep .nav-link.active::after {
+                transform: scaleX(1);
+            }
+
 .logout-button {
-    /* Nulstil knap-styles */
+    margin: 0;
     background: none;
     border: none;
-    padding: 0 1rem;
-    margin: 0;
-    /* Genbrug .nav-link styles */
-    font-family: Arial, Helvetica, sans-serif;
-    text-decoration: none;
-    text-transform: uppercase;
-    font-size: 0.9rem;
-    font-weight: bold;
-    color: #dc3545; /* Rød */
+    color: #ff6b7a;
     cursor: pointer;
 }
 
     .logout-button:hover {
-        color: #ff4d60;
+        color: #fff;
     }
 
 /* Selve sidens indhold */
 .internal-content {
     flex: 1;
     padding: 2rem;
+}
+
+@media (max-width: 700px) {
+    .internal-nav {
+        padding: 0.6rem 1rem;
+    }
+
+    .nav-links {
+        gap: 0.2rem 1rem;
+    }
+
+    .internal-content {
+        padding: 1.25rem 1rem;
+    }
 }

@@ -3,177 +3,277 @@
 @rendermode InteractiveServer
 
 @inject ICalendarEventService CalendarEventService
-@inject IUserService UserService
 @inject NavigationManager NavManager
 @using System.Globalization
 
-<PageTitle>Dashboard</PageTitle>
+<PageTitle>Kalender</PageTitle>
 
-<div class="calendar-header">
-    <button class="btn-nav" @onclick="PreviousMonth">&lt;</button>
-    <h2>@currentDate.ToString("MMMM yyyy")</h2>
-    <button class="btn-nav" @onclick="NextMonth">&gt;</button>
-    <button class="btn-add-event" @onclick="ShowAddModal">Opret Event</button>
-</div>
+<div class="cal">
+    <div class="cal-head">
+        <div>
+            <p class="cal-kicker">Bandkalender</p>
+            <h1 class="cal-title">@Capitalize(currentMonth.ToString("MMMM yyyy", Danish))</h1>
+        </div>
+        <div class="cal-controls">
+            <button type="button" class="cal-nav" @onclick="PreviousMonth" aria-label="Forrige måned">&#8249;</button>
+            <button type="button" class="cal-btn cal-btn-ghost" @onclick="GoToToday">I dag</button>
+            <button type="button" class="cal-nav" @onclick="NextMonth" aria-label="Næste måned">&#8250;</button>
+            <button type="button" class="cal-btn cal-btn-outline" @onclick="() => OpenCreate(DateTime.Today, CalendarEvent.TypeUnavailable)">&#10005; Jeg kan ikke</button>
+            <button type="button" class="cal-btn cal-btn-primary" @onclick="() => OpenCreate(DateTime.Today, CalendarEvent.TypePractice)">+ Opret event</button>
+        </div>
+    </div>
+    <div class="cal-rule"></div>
 
-<div class="calendar-grid">
-    <div class="calendar-week-header">Uge</div>
-    <div class="calendar-day-header">Mandag</div>
-    <div class="calendar-day-header">Tirsdag</div>
-    <div class="calendar-day-header">Onsdag</div>
-    <div class="calendar-day-header">Torsdag</div>
-    <div class="calendar-day-header">Fredag</div>
-    <div class="calendar-day-header">Lørdag</div>
-    <div class="calendar-day-header">Søndag</div>
-
-    @foreach (var week in calendarWeeks)
-    {
-        <div class="calendar-week-number">@week.WeekNumber</div>
-
-        @foreach (var day in week.Days)
+    <div class="cal-legend">
+        @foreach (var type in EventTypes)
         {
-            var isCurrentMonth = day.Month == currentDate.Month;
-            var dayClass = "calendar-day";
-            if (!isCurrentMonth)
-            {
-                dayClass += " other-month";
-            }
-            if (day.Date == DateTime.Today)
-            {
-                dayClass += " today";
-            }
-
-            <div class="@dayClass" @onclick="() => DateClicked(day)">
-                <div class="day-number">@day.Day</div>
-            <div class="day-events">
-                @foreach (var ev in GetEventsForDay(day))
-                {
-                    @if (ev.EventType == "Unavailable")
-                    {
-                        <div class="day-unavailable" @onclick="() => EventClicked(ev)" @onclick:stopPropagation>✕</div>
-                    }
-                    else
-                    {
-                        <button class="event-chip @ev.EventType.ToLower()" @onclick="() => EventClicked(ev)" @onclick:stopPropagation>
-                            @ev.Title
-                        </button>
-                    }
-                }
-            </div>
-            </div>
+            <span class="cal-legend-item"><span class="cal-swatch cal-type-@type.Key.ToLowerInvariant()"></span>@type.Label</span>
         }
-    }
-</div>
+    </div>
 
+    @if (!string.IsNullOrEmpty(loadError))
+    {
+        <p class="cal-error">@loadError</p>
+    }
+
+    <div class="cal-layout">
+        <div class="cal-grid" role="grid">
+            <div class="cal-colhead cal-weekcol">Uge</div>
+            @foreach (var name in DayNames)
+            {
+                <div class="cal-colhead">@name</div>
+            }
+
+            @foreach (var week in calendarWeeks)
+            {
+                <div class="cal-weeknum">@week.WeekNumber</div>
+
+                @foreach (var day in week.Days)
+                {
+                    var dayEvents = EventsOn(day);
+                    var cls = "cal-day";
+                    if (day.Month != currentMonth.Month) cls += " is-other";
+                    if (day == DateTime.Today) cls += " is-today";
+                    if (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) cls += " is-weekend";
+
+                    <div class="@cls" @onclick="() => OpenCreate(day, CalendarEvent.TypePractice)">
+                        <span class="cal-daynum">@day.Day</span>
+                        <div class="cal-day-events">
+                            @foreach (var ev in dayEvents)
+                            {
+                                var chipCls = $"cal-chip cal-type-{ev.EventType.ToLowerInvariant()}";
+                                if (ev.IsMultiDay && day != ev.FirstDay) chipCls += " is-continued";
+                                if (ev.IsMultiDay && day != ev.LastDay) chipCls += " is-continues";
+
+                                <button type="button" class="@chipCls" title="@Tooltip(ev)"
+                                        @onclick="() => OpenEdit(ev)" @onclick:stopPropagation>
+                                    @if (ev.IsUnavailable)
+                                    {
+                                        <span class="cal-chip-x" aria-hidden="true">&#10005;</span>
+                                        <span class="cal-chip-text cal-chip-full">@Who(ev)</span>
+                                        @* Smal skærm: kun forbogstav (alle i bandet har forskelligt). *@
+                                        <span class="cal-chip-text cal-chip-initial" aria-hidden="true">@Who(ev)[..1]</span>
+                                    }
+                                    else
+                                    {
+                                        @if (!ev.IsWholeDay && day == ev.FirstDay)
+                                        {
+                                            <span class="cal-chip-time">@ev.StartTime.ToString("HH:mm")</span>
+                                        }
+                                        <span class="cal-chip-text">@ev.Title</span>
+                                    }
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+
+        <aside class="cal-agenda">
+            <h2 class="cal-agenda-title">Kommende</h2>
+            <div class="cal-rule cal-rule-small"></div>
+            @if (!agenda.Any())
+            {
+                <p class="cal-empty">Intet i kalenderen de næste 3 måneder.</p>
+            }
+            else
+            {
+                <ul class="cal-agenda-list">
+                    @foreach (var item in agenda)
+                    {
+                        <li>
+                            <button type="button" class="cal-agenda-item cal-type-@item.Event.EventType.ToLowerInvariant()" @onclick="() => OpenEdit(item.Event)">
+                                <span class="cal-agenda-date">@item.DateLabel</span>
+                                <span class="cal-agenda-main">
+                                    <span class="cal-agenda-name">@item.Label</span>
+                                    <span class="cal-agenda-meta">@item.Meta</span>
+                                </span>
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+        </aside>
+    </div>
+</div>
 
 @if (isModalVisible)
 {
+    var isUnavailable = form.EventType == CalendarEvent.TypeUnavailable;
     <div class="modal-backdrop" @onclick="CloseModal"></div>
-    <div class="modal-content">
+    <div class="modal-content cal-modal" role="dialog" aria-modal="true">
         <div class="modal-header">
-            <h3>@modalTitle</h3>
-            <button class="btn-close-modal" @onclick="CloseModal">×</button>
+            <div>
+                <p class="cal-kicker">@(editingId is null ? "Nyt event" : "Rediger event")</p>
+                <h3>@(isUnavailable ? "Kan ikke" : string.IsNullOrWhiteSpace(form.Title) ? "Event" : form.Title)</h3>
+            </div>
+            <button type="button" class="btn-close-modal" @onclick="CloseModal" aria-label="Luk">&times;</button>
         </div>
 
-        <EditForm Model="currentEvent" OnValidSubmit="HandleSave">
-            <DataAnnotationsValidator />
-            <div class="modal-body">
-
-                <div class="form-group-modal">
-                    <label>Titel</label>
-                    <InputText class="form-control-modal" @bind-Value="currentEvent.Title" />
-                    <ValidationMessage For="() => currentEvent.Title" />
-                </div>
-
-                <div class="form-group-modal">
-                    <label>Event Type</label>
-                    <InputSelect class="form-control-modal" @bind-Value="currentEvent.EventType">
-                        <option value="">Vælg type...</option>
-                        <option value="Gig">Gig</option>
-                        <option value="Practice">Practice</option>
-                        <option value="Discord">Discord</option>
-                        <option value="Other">Other</option>
-                        <option value="Unavailable">Kan ikke</option>
-                    </InputSelect>
-                    <ValidationMessage For="() => currentEvent.EventType" />
-                </div>
-
-                <div class="form-group-modal-split">
-                    <div class="form-group-modal">
-                        <label>Start Tidspunkt</label>
-                        <InputDate class="form-control-modal" @bind-Value="currentEvent.StartTime" Type="InputDateType.DateTimeLocal" />
-                    </div>
-                    <div class="form-group-modal">
-                        <label>Slut Tidspunkt (Valgfri)</label>
-                        <InputDate class="form-control-modal" @bind-Value="nullableEndTime" Type="InputDateType.DateTimeLocal" />
-                    </div>
-                </div>
-
-                <div class="form-group-modal">
-                    <label>Antal dage (valgfri)</label>
-                    <InputNumber class="form-control-modal" @bind-Value="repeatDays" min="1" />
-                </div>
-
-                <div class="form-group-modal">
-                    <label>Noter</label>
-                    <InputTextArea rows="4" class="form-control-modal" @bind-Value="currentEvent.Notes" />
-                </div>
-            </div>
-
-            <div class="modal-footer">
-                <div>
-                    @if (!isCreatingNewUser)
+        <div class="modal-body">
+            <div class="cal-field">
+                <span class="cal-label">Type</span>
+                <div class="cal-typepicker">
+                    @foreach (var type in EventTypes)
                     {
-                        <button type="button" class="btn btn-delete-modal" @onclick="HandleDelete" disabled="@isProcessingSave">Slet</button>
+                        <button type="button"
+                                class="cal-typebtn cal-type-@type.Key.ToLowerInvariant() @(form.EventType == type.Key ? "is-active" : "")"
+                                @onclick="() => form.EventType = type.Key">
+                            @type.Label
+                        </button>
                     }
                 </div>
-                <div class="modal-footer-right">
-                    <button type="button" class="btn btn-cancel" @onclick="CloseModal">Annuller</button>
-                    <button type="submit" class="btn btn-save" disabled="@isProcessingSave">
-                        @if (isProcessingSave)
-                        {
-                            <span class="spinner-border spinner-border-sm"></span>
-                        }
-                        else
-                        {
+            </div>
 
-                            <span>Gem</span>
-                        }
-                    </button>
+            @if (isUnavailable)
+            {
+                <p class="cal-who">
+                    Markerer at <strong>@(editingCreator ?? currentUsername)</strong> ikke kan i perioden.
+                </p>
+            }
+            else
+            {
+                <div class="cal-field">
+                    <label class="cal-label" for="cal-title">Titel</label>
+                    <input id="cal-title" class="cal-input" @bind="form.Title" @bind:event="oninput" placeholder="fx Øvning i Grindsted" />
+                </div>
+            }
+
+            <div class="cal-split">
+                <div class="cal-field">
+                    <label class="cal-label" for="cal-from">Fra dato</label>
+                    <input id="cal-from" type="date" class="cal-input" value="@form.FromDate.ToString("yyyy-MM-dd")" @onchange="OnFromDateChanged" />
+                </div>
+                <div class="cal-field">
+                    <label class="cal-label" for="cal-to">Til dato</label>
+                    <input id="cal-to" type="date" class="cal-input" min="@form.FromDate.ToString("yyyy-MM-dd")" @bind="form.ToDate" @bind:format="yyyy-MM-dd" />
                 </div>
             </div>
-        </EditForm>
+
+            @if (!isUnavailable)
+            {
+                <label class="cal-check">
+                    <input type="checkbox" @bind="form.AllDay" />
+                    <span>Hele dagen</span>
+                </label>
+
+                @if (!form.AllDay)
+                {
+                    <div class="cal-split">
+                        <div class="cal-field">
+                            <label class="cal-label" for="cal-start">Starttid</label>
+                            <input id="cal-start" type="time" class="cal-input" @bind="form.StartTime" @bind:format="HH:mm" />
+                        </div>
+                        <div class="cal-field">
+                            <label class="cal-label" for="cal-end">Sluttid (valgfri)</label>
+                            <input id="cal-end" type="time" class="cal-input" @bind="form.EndTime" @bind:format="HH:mm" />
+                        </div>
+                    </div>
+                }
+            }
+
+            <p class="cal-summary">@Summary()</p>
+
+            <div class="cal-field">
+                <label class="cal-label" for="cal-notes">@(isUnavailable ? "Grund (valgfri)" : "Noter")</label>
+                <textarea id="cal-notes" rows="3" class="cal-input" @bind="form.Notes" placeholder="@(isUnavailable ? "fx Ferie" : "")"></textarea>
+            </div>
+
+            @if (editingCreator is not null && !isUnavailable)
+            {
+                <p class="cal-created">Oprettet af <strong>@editingCreator</strong></p>
+            }
+
+            @if (!string.IsNullOrEmpty(formError))
+            {
+                <p class="cal-error">@formError</p>
+            }
+        </div>
+
+        <div class="modal-footer">
+            <div>
+                @if (editingId is not null)
+                {
+                    @if (confirmDelete)
+                    {
+                        <button type="button" class="cal-btn cal-btn-danger" @onclick="HandleDelete" disabled="@isSaving">Ja, slet</button>
+                        <button type="button" class="cal-btn cal-btn-ghost" @onclick="() => confirmDelete = false">Fortryd</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="cal-btn cal-btn-ghost cal-btn-delete" @onclick="() => confirmDelete = true">Slet</button>
+                    }
+                }
+            </div>
+            <div class="modal-footer-right">
+                <button type="button" class="cal-btn cal-btn-ghost" @onclick="CloseModal">Annuller</button>
+                <button type="button" class="cal-btn cal-btn-primary" @onclick="HandleSave" disabled="@isSaving">
+                    @(isSaving ? "Gemmer..." : "Gem")
+                </button>
+            </div>
+        </div>
     </div>
 }
-
 
 @code {
     [CascadingParameter]
     private Task<AuthenticationState> AuthState { get; set; } = default!;
 
-    private DateTime currentDate = DateTime.Now;
-    private List<CalendarWeek> calendarWeeks = new();
-    private int _currentUserId;
+    private static readonly CultureInfo Danish = new("da-DK");
+    private static readonly string[] DayNames = { "Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn" };
 
-    private List<CalendarEvent> events = new();
-
-    private bool isModalVisible = false;
-    private string modalTitle = "Opret Event";
-    private CalendarEvent currentEvent = new();
-    private bool isCreatingNewUser = true;
-    private bool isProcessingSave = false;
-    private int? repeatDays;
-
-    private DateTime? nullableEndTime
+    private static readonly (string Key, string Label)[] EventTypes =
     {
-        get => currentEvent.EndTime;
-        set => currentEvent.EndTime = value;
-    }
+        (CalendarEvent.TypeGig, "Gig"),
+        (CalendarEvent.TypePractice, "Øvning"),
+        (CalendarEvent.TypeDiscord, "Discord"),
+        (CalendarEvent.TypeOther, "Andet"),
+        (CalendarEvent.TypeUnavailable, "Kan ikke")
+    };
+
+    private DateTime currentMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private List<CalendarWeek> calendarWeeks = new();
+    private List<CalendarEvent> events = new();
+    private List<AgendaItem> agenda = new();
+    private string loadError = string.Empty;
+
+    private int currentUserId;
+    private string currentUsername = string.Empty;
+
+    // Formular
+    private bool isModalVisible;
+    private bool isSaving;
+    private bool confirmDelete;
+    private int? editingId;
+    private string? editingCreator;
+    private int editingCreatorId;
+    private string formError = string.Empty;
+    private EventForm form = new();
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthState;
-        var user = authState.User;
+        var user = (await AuthState).User;
 
         if (user.Identity?.IsAuthenticated != true)
         {
@@ -187,169 +287,327 @@
             return;
         }
 
-        var userIdClaim = user.FindFirstValue(ClaimTypes.NameIdentifier);
-        _currentUserId = !string.IsNullOrEmpty(userIdClaim) ? int.Parse(userIdClaim) : 0;
+        currentUsername = user.Identity?.Name ?? string.Empty;
+        currentUserId = int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
 
         BuildCalendar();
-        await LoadEventsAsync();
+        await LoadAsync();
     }
 
-    private async Task LoadEventsAsync()
+    // ---------- Data ----------
+
+    private async Task LoadAsync()
     {
-        var firstDayOfMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
-        var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
+        loadError = string.Empty;
+        try
+        {
+            // Hele gitteret, inkl. dage fra naboemaanederne, saa de ogsaa viser events.
+            var gridStart = calendarWeeks.First().Days.First();
+            var gridEnd = calendarWeeks.Last().Days.Last();
+            events = (await CalendarEventService.GetEventsForPeriodAsync(gridStart, gridEnd)).ToList();
 
-        events = (await CalendarEventService.GetEventsForPeriodAsync(firstDayOfMonth, lastDayOfMonth)).ToList();
-
-        StateHasChanged();
+            var upcoming = await CalendarEventService.GetEventsForPeriodAsync(DateTime.Today, DateTime.Today.AddMonths(3));
+            agenda = BuildAgenda(upcoming);
+        }
+        catch (Exception ex)
+        {
+            loadError = $"Kunne ikke hente kalenderen: {ex.Message}";
+        }
     }
 
     private void BuildCalendar()
     {
         calendarWeeks.Clear();
-        var firstDayOfMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
-        var lastDayOfMonth = new DateTime(currentDate.Year, currentDate.Month, DateTime.DaysInMonth(currentDate.Year, currentDate.Month));
+        var first = currentMonth;
+        var last = first.AddMonths(1).AddDays(-1);
 
-        var calendarStart = firstDayOfMonth.AddDays(-((int)firstDayOfMonth.DayOfWeek + 6) % 7);
-        var calendarEnd = lastDayOfMonth.AddDays(6 - (((int)lastDayOfMonth.DayOfWeek + 6) % 7));
+        // Ugen starter mandag.
+        var cursor = first.AddDays(-(((int)first.DayOfWeek + 6) % 7));
+        var end = last.AddDays(6 - (((int)last.DayOfWeek + 6) % 7));
 
-        var cursor = calendarStart;
-        while (cursor <= calendarEnd)
+        while (cursor <= end)
         {
-            var weekDays = new List<DateTime>();
-            for (int i = 0; i < 7; i++)
+            var days = Enumerable.Range(0, 7).Select(i => cursor.AddDays(i)).ToList();
+            calendarWeeks.Add(new CalendarWeek(ISOWeek.GetWeekOfYear(days[0]), days));
+            cursor = cursor.AddDays(7);
+        }
+    }
+
+    /// <summary>Events paa en dag: flerdags-events foerst, saa efter tid, "kan ikke" til sidst.</summary>
+    private IEnumerable<CalendarEvent> EventsOn(DateTime day) =>
+        events.Where(e => e.OccursOn(day))
+              .OrderBy(e => e.IsUnavailable)
+              .ThenByDescending(e => e.IsMultiDay)
+              .ThenBy(e => e.IsWholeDay ? 0 : 1)
+              .ThenBy(e => e.StartTime);
+
+    private static string Who(CalendarEvent ev) =>
+        !string.IsNullOrWhiteSpace(ev.CreatedByUsername) ? ev.CreatedByUsername!
+        : !string.IsNullOrWhiteSpace(ev.Title) ? ev.Title
+        : "Ukendt";
+
+    /// <summary>Grund til "kan ikke": noter, eller den gamle titel (fx "Sommerferie").</summary>
+    private static string? Reason(CalendarEvent ev)
+    {
+        if (!string.IsNullOrWhiteSpace(ev.Notes)) return ev.Notes;
+        if (!string.IsNullOrWhiteSpace(ev.Title) && !string.Equals(ev.Title, ev.CreatedByUsername, StringComparison.OrdinalIgnoreCase)) return ev.Title;
+        return null;
+    }
+
+    private string Tooltip(CalendarEvent ev)
+    {
+        if (ev.IsUnavailable)
+        {
+            var reason = Reason(ev);
+            return $"{Who(ev)} kan ikke{(reason is null ? "" : $" – {reason}")}";
+        }
+        return $"{ev.Title} · {WhenText(ev)}";
+    }
+
+    private static string WhenText(CalendarEvent ev)
+    {
+        string Date(DateTime d) => d.ToString("d. MMM", Danish);
+
+        if (ev.IsWholeDay)
+        {
+            return ev.IsMultiDay ? $"{Date(ev.FirstDay)} – {Date(ev.LastDay)}" : "Hele dagen";
+        }
+
+        var start = ev.StartTime.ToString("HH:mm");
+        if (ev.EndTime is null) return start;
+
+        return ev.IsMultiDay
+            ? $"{Date(ev.FirstDay)} {start} – {Date(ev.LastDay)} {ev.EndTime.Value:HH:mm}"
+            : $"{start} – {ev.EndTime.Value:HH:mm}";
+    }
+
+    /// <summary>
+    /// Kommende events. Aeldre "kan ikke" er gemt som en raekke pr. dag; paa hinanden
+    /// foelgende dage for samme person slaas sammen til én linje (fx "21.–27. jan").
+    /// </summary>
+    private static List<AgendaItem> BuildAgenda(IEnumerable<CalendarEvent> source)
+    {
+        var items = new List<AgendaItem>();
+        var list = source.Where(e => e.LastDay >= DateTime.Today).OrderBy(e => e.FirstDay).ToList();
+
+        foreach (var group in list.Where(e => e.IsUnavailable).GroupBy(e => e.CreatedByUserId))
+        {
+            AgendaItem? run = null;
+            foreach (var ev in group.OrderBy(e => e.FirstDay))
             {
-                weekDays.Add(cursor);
-                cursor = cursor.AddDays(1);
+                if (run is not null && ev.FirstDay <= run.To.AddDays(1))
+                {
+                    if (ev.LastDay > run.To) run = run with { To = ev.LastDay };
+                    continue;
+                }
+                if (run is not null) items.Add(run);
+                run = new AgendaItem(ev, ev.FirstDay, ev.LastDay, $"{Who(ev)} kan ikke", Reason(ev) ?? "Hele dagen");
             }
-
-            var weekNumber = ISOWeek.GetWeekOfYear(weekDays[0]);
-            calendarWeeks.Add(new CalendarWeek(weekNumber, weekDays));
+            if (run is not null) items.Add(run);
         }
+
+        items.AddRange(list.Where(e => !e.IsUnavailable)
+            .Select(e => new AgendaItem(e, e.FirstDay, e.LastDay, e.Title, WhenText(e))));
+
+        return items.OrderBy(i => i.From).ThenBy(i => i.Event.IsUnavailable).Take(12).ToList();
     }
 
-    private IEnumerable<CalendarEvent> GetEventsForDay(DateTime day)
-    {
-        return events.Where(e => e.StartTime.Date == day.Date).OrderBy(e => e.StartTime);
-    }
+    // ---------- Navigation ----------
 
-    private void DateClicked(DateTime date)
+    private async Task PreviousMonth() { currentMonth = currentMonth.AddMonths(-1); BuildCalendar(); await LoadAsync(); }
+    private async Task NextMonth() { currentMonth = currentMonth.AddMonths(1); BuildCalendar(); await LoadAsync(); }
+    private async Task GoToToday() { currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1); BuildCalendar(); await LoadAsync(); }
+
+    // ---------- Formular ----------
+
+    private void OpenCreate(DateTime day, string type)
     {
-        if (date.Month != currentDate.Month)
+        editingId = null;
+        editingCreator = null;
+        editingCreatorId = currentUserId;
+        confirmDelete = false;
+        formError = string.Empty;
+        form = new EventForm
         {
-            return;
-        }
-        if (date.Month != currentDate.Month)
-        {
-            return;
-        }
-        isCreatingNewUser = true;
-        modalTitle = "Opret Ny Event";
-        currentEvent = new CalendarEvent
-        {
-            StartTime = date.Date.AddHours(DateTime.Now.Hour),
-            CreatedByUserId = _currentUserId,
-            EventType = "Practice"
+            EventType = type,
+            FromDate = day.Date,
+            ToDate = day.Date,
+            AllDay = false,
+            StartTime = new TimeOnly(18, 0)
         };
-        nullableEndTime = null;
-        repeatDays = null;
         isModalVisible = true;
     }
 
-    private void ShowAddModal()
+    private void OpenEdit(CalendarEvent ev)
     {
-        DateClicked(DateTime.Today);
-    }
-
-    private void EventClicked(CalendarEvent ev)
-    {
-        isCreatingNewUser = false;
-        modalTitle = "Rediger Event";
-
-        currentEvent = new CalendarEvent
+        editingId = ev.Id;
+        editingCreator = Who(ev);
+        editingCreatorId = ev.CreatedByUserId;
+        confirmDelete = false;
+        formError = string.Empty;
+        form = new EventForm
         {
-            Id = ev.Id,
-            Title = ev.Title,
             EventType = ev.EventType,
-            StartTime = ev.StartTime,
-            EndTime = ev.EndTime,
-            Notes = ev.Notes,
-            CreatedByUserId = ev.CreatedByUserId
+            Title = ev.IsUnavailable ? string.Empty : ev.Title,
+            FromDate = ev.FirstDay,
+            ToDate = ev.LastDay,
+            AllDay = ev.IsWholeDay,
+            StartTime = ev.IsWholeDay ? new TimeOnly(18, 0) : TimeOnly.FromDateTime(ev.StartTime),
+            EndTime = ev.IsWholeDay || ev.EndTime is null ? null : TimeOnly.FromDateTime(ev.EndTime.Value),
+            Notes = ev.IsUnavailable ? Reason(ev) : ev.Notes
         };
-        nullableEndTime = ev.EndTime;
         isModalVisible = true;
     }
 
-    private void CloseModal()
+    private void CloseModal() => isModalVisible = false;
+
+    private void OnFromDateChanged(ChangeEventArgs e)
     {
-        isModalVisible = false;
+        if (!DateTime.TryParse(e.Value?.ToString(), CultureInfo.InvariantCulture, DateTimeStyles.None, out var from)) return;
+
+        // Flyt "til dato" med, saa perioden bevarer sin laengde.
+        var length = (form.ToDate - form.FromDate).Days;
+        form.FromDate = from.Date;
+        form.ToDate = from.Date.AddDays(Math.Max(length, 0));
+    }
+
+    private string Summary()
+    {
+        var days = (form.ToDate.Date - form.FromDate.Date).Days + 1;
+        if (days < 1) return "Til dato er før fra dato.";
+
+        var period = days == 1
+            ? form.FromDate.ToString("dddd d. MMMM", Danish)
+            : $"{form.FromDate.ToString("d. MMM", Danish)} – {form.ToDate.ToString("d. MMM", Danish)} ({days} dage)";
+
+        if (form.EventType == CalendarEvent.TypeUnavailable || form.AllDay) return $"{Capitalize(period)}, hele dagen.";
+
+        var time = form.EndTime is null ? $"kl. {form.StartTime:HH\\:mm}" : $"kl. {form.StartTime:HH\\:mm}–{form.EndTime:HH\\:mm}";
+        return $"{Capitalize(period)}, {time}.";
     }
 
     private async Task HandleSave()
     {
-        isProcessingSave = true;
+        formError = string.Empty;
+        var isUnavailable = form.EventType == CalendarEvent.TypeUnavailable;
+        var from = form.FromDate.Date;
+        var to = form.ToDate.Date;
 
-        if (isCreatingNewUser)
+        if (!isUnavailable && string.IsNullOrWhiteSpace(form.Title))
         {
-            if (repeatDays.HasValue && repeatDays.Value > 1)
-            {
-                var startDate = currentEvent.StartTime.Date;
-                var endDate = startDate.AddDays(repeatDays.Value - 1);
-                var startTimeOfDay = currentEvent.StartTime.TimeOfDay;
-                var endTimeOfDay = currentEvent.EndTime?.TimeOfDay;
+            formError = "Giv eventet en titel.";
+            return;
+        }
+        if (to < from)
+        {
+            formError = "Til dato kan ikke være før fra dato.";
+            return;
+        }
 
-                for (var day = startDate; day <= endDate; day = day.AddDays(1))
-                {
-                    var newEvent = new CalendarEvent
-                    {
-                        Title = currentEvent.Title,
-                        EventType = currentEvent.EventType,
-                        StartTime = day.Add(startTimeOfDay),
-                        EndTime = endTimeOfDay.HasValue ? day.Add(endTimeOfDay.Value) : null,
-                        Notes = currentEvent.Notes,
-                        CreatedByUserId = currentEvent.CreatedByUserId
-                    };
+        var ev = new CalendarEvent
+        {
+            Id = editingId ?? 0,
+            EventType = form.EventType,
+            Title = isUnavailable ? string.Empty : form.Title.Trim(),
+            Notes = string.IsNullOrWhiteSpace(form.Notes) ? null : form.Notes.Trim(),
+            CreatedByUserId = editingCreatorId
+        };
 
-                    await CalendarEventService.AddAsync(newEvent);
-                }
-            }
-            else
-            {
-                await CalendarEventService.AddAsync(currentEvent);
-            }
+        if (isUnavailable || form.AllDay)
+        {
+            // Hel dag: kun datoerne betyder noget.
+            ev.IsAllDay = true;
+            ev.StartTime = from;
+            ev.EndTime = to > from ? to : null;
         }
         else
         {
-            await CalendarEventService.UpdateAsync(currentEvent);
+            ev.IsAllDay = false;
+            ev.StartTime = from.Add(form.StartTime.ToTimeSpan());
+
+            if (form.EndTime is not null)
+            {
+                ev.EndTime = to.Add(form.EndTime.Value.ToTimeSpan());
+            }
+            else if (to > from)
+            {
+                ev.EndTime = to.AddHours(23).AddMinutes(59); // Flere dage uden sluttid: til og med sidste dag.
+            }
+
+            if (ev.EndTime is not null && ev.EndTime < ev.StartTime)
+            {
+                formError = "Sluttid er før starttid.";
+                return;
+            }
         }
 
-        await LoadEventsAsync();
-        CloseModal();
-        isProcessingSave = false;
+        isSaving = true;
+        try
+        {
+            if (editingId is null)
+            {
+                await CalendarEventService.AddAsync(ev);
+            }
+            else
+            {
+                await CalendarEventService.UpdateAsync(ev);
+            }
+
+            isModalVisible = false;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            formError = $"Kunne ikke gemme: {ex.Message}";
+        }
+        finally
+        {
+            isSaving = false;
+        }
     }
 
     private async Task HandleDelete()
     {
-        isProcessingSave = true;
-        await CalendarEventService.DeleteAsync(currentEvent.Id);
-        await LoadEventsAsync();
-        CloseModal();
-        isProcessingSave = false;
+        if (editingId is null) return;
+
+        isSaving = true;
+        try
+        {
+            await CalendarEventService.DeleteAsync(editingId.Value);
+            isModalVisible = false;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            formError = $"Kunne ikke slette: {ex.Message}";
+        }
+        finally
+        {
+            isSaving = false;
+        }
     }
 
-    private async Task PreviousMonth()
-    {
-        currentDate = currentDate.AddMonths(-1);
-        BuildCalendar();
-        await LoadEventsAsync();
-    }
-
-    private async Task NextMonth()
-    {
-        currentDate = currentDate.AddMonths(1);
-        BuildCalendar();
-        await LoadEventsAsync();
-    }
+    private static string Capitalize(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpper(s[0], Danish) + s[1..];
 
     private sealed record CalendarWeek(int WeekNumber, List<DateTime> Days);
+
+    private sealed record AgendaItem(CalendarEvent Event, DateTime From, DateTime To, string Label, string Meta)
+    {
+        public string DateLabel =>
+            To <= From ? From.ToString("ddd d. MMM", Danish)
+            : To.Month == From.Month ? $"{From.ToString("d.", Danish)}–{To.ToString("d. MMM", Danish)}"
+            : $"{From.ToString("d. MMM", Danish)} – {To.ToString("d. MMM", Danish)}";
+    }
+
+    private sealed class EventForm
+    {
+        public string EventType { get; set; } = CalendarEvent.TypePractice;
+        public string Title { get; set; } = string.Empty;
+        public DateTime FromDate { get; set; } = DateTime.Today;
+        public DateTime ToDate { get; set; } = DateTime.Today;
+        public bool AllDay { get; set; }
+        public TimeOnly StartTime { get; set; } = new(18, 0);
+        public TimeOnly? EndTime { get; set; }
+        public string? Notes { get; set; }
+    }
 }
